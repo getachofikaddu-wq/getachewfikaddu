@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Getachew Fikadu — Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-black: #060807;
+      --bg-emerald: #0a2d1b;
+      --bg-emerald-deep: #071910;
+      --card-dark: #111613;
+      --card-amber: #1d1706;
+      --gold: #f5b400;
+      --gold-bright: #ffcb2b;
+      --emerald-accent: #149b57;
+      --text-main: #f4f6f5;
+      --text-muted: #9aa7a0;
+      --border-subtle: rgba(245, 180, 0, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, var(--bg-emerald) 0%, var(--bg-black) 58%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      background: rgba(6, 8, 7, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 14px;
+      line-height: 1.1;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--gold);
+      color: #060807;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select, .icon-btn {
+      background: #141916;
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 34px;
+      height: 32px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .dot {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff3b30;
+    }
+
+    .container { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+
+    .hero-card {
+      background: linear-gradient(180deg, #0d3a23 0%, #092215 100%);
+      border: 1px solid rgba(20, 155, 87, 0.45);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pill {
+      align-self: flex-start;
+      background: rgba(245, 180, 0, 0.16);
+      color: var(--gold-bright);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .time-box {
+      background: rgba(6, 8, 7, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 8px 4px;
+    }
+
+    .time-box strong { display: block; color: var(--gold); font-size: 18px; }
+    .time-box span { font-size: 11px; color: var(--text-muted); }
+
+    .card {
+      background: var(--card-dark);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tag {
+      background: rgba(245, 180, 0, 0.18);
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #1f2823;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald-accent), #25d37b);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .price { color: var(--gold); font-weight: 800; font-size: 15px; }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #060807;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .search-row { display: flex; gap: 8px; }
+    .search-row input {
+      flex: 1;
+      background: #ffffff;
+      color: #060807;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 600;
+    }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat {
+      background: var(--card-amber);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 20px; color: var(--gold-bright); }
+    .stat span { font-size: 12px; color: var(--text-muted); }
+
+    .phone-banner {
+      background: linear-gradient(135deg, #0d3a23, #081c12);
+      border: 1px solid rgba(20, 155, 87, 0.5);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .phone-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--gold);
+      color: #060807;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #090c0a;
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px 12px;
+      z-index: 25;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 12px;
+      padding: 6px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: rgba(245, 180, 0, 0.16);
+      color: var(--gold-bright);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: flex-end;
+      z-index: 40;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #0e120f;
+      border-top: 2px solid var(--gold);
+      border-radius: 20px 20px 0 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .winner-card {
+      background: var(--card-amber);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .footer-note { text-align: center; color: var(--text-muted); font-size: 11px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">GF</div>
+      <div>
+        <div>Getachew</div>
+        <div>Fikadu</div>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="langSelect" aria-label="Language">
+        <option value="am">Amharic</option>
+        <option value="om">Afaan Oromo</option>
+        <option value="en">English</option>
+      </select>
+      <button class="icon-btn" id="openWinnersBtn" title="Latest Winners">
+        🔔<span class="dot"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME TAB -->
+    <section id="tab-home">
+      <div class="hero-card">
+        <div class="pill" id="heroBadge">FEATURED</div>
+        <h2 id="heroTitle">LEOPARD 8 2025 MODEL</h2>
+        <p class="muted" id="heroSub">SILVER COLOR</p>
+        <div class="countdown" id="heroCountdown"></div>
+        <div class="progress-wrap">
+          <div class="progress-fill" style="width: 12%;"></div>
+        </div>
+        <div class="card-footer">
+          <span class="muted" id="heroStats">66 sold • 4,434 remaining</span>
+          <button class="btn-gold" id="heroBuyBtn">Buy Ticket</button>
+        </div>
+      </div>
+
+      <div id="raffleList" style="margin-top: 14px; display: flex; flex-direction: column; gap: 12px;"></div>
+    </section>
+
+    <!-- TICKETS TAB -->
+    <section id="tab-tickets" class="hidden">
+      <div class="card">
+        <h3 id="ticketsTitle">Tickets</h3>
+        <p class="muted" id="ticketsSub">Enter your phone number to check your tickets</p>
+        <div class="search-row">
+          <input id="phoneInput" type="tel" value="251935273112" placeholder="2519..." />
+          <button class="btn-gold" id="searchBtn">Search</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong id="activeCount">0</strong><span>Active</span></div>
+          <div class="stat"><strong id="pendingCount">0</strong><span>Pending</span></div>
+          <div class="stat"><strong id="totalCount">0</strong><span>Total</span></div>
+        </div>
+        <div id="userTicketsList" class="muted">No tickets found yet.</div>
+      </div>
+    </section>
+
+    <!-- ACCOUNT TAB -->
+    <section id="tab-account" class="hidden">
+      <div class="phone-banner">
+        <div class="phone-icon">☎</div>
+        <div>
+          <div class="muted">User Phone Number</div>
+          <strong id="accountPhone" style="font-size: 18px; color: #fff;">251935273112</strong>
+        </div>
+      </div>
+      <div class="footer-note">
+        © 2026 Getachew Fikadu Jirata. All Rights Reserved.
+      </div>
+    </section>
+  </main>
+
+  <!-- WINNERS MODAL -->
+  <div class="modal" id="winnersModal">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <h3 style="color: var(--gold);">🏆 Latest Winners</h3>
+        <button class="icon-btn" id="closeWinnersBtn">✕</button>
+      </div>
+      <div id="winnersList"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" id="navHome">Home</button>
+    <button class="nav-btn" data-tab="tickets" id="navTickets">ቲኬቶች</button>
+    <button class="nav-btn" data-tab="account" id="navAccount">መገለጫ</button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const i18n = {
+      am: {
+        navHome: "Home",
+        navTickets: "ቲኬቶች",
+        navAccount: "መገለጫ",
+        buy: "ቲኬት ይግዙ",
+        search: "Search",
+        ticketsTitle: "ቲኬቶች",
+        ticketsSub: "የዕጣ ግቤቶችዎን ይከታተሉ"
+      },
+      om: {
+        navHome: "Mana",
+        navTickets: "Tikkeettii",
+        navAccount: "Herrega",
+        buy: "Tikkeettii Biti",
+        search: "Barbaadi",
+        ticketsTitle: "Tikkeettii",
+        ticketsSub: "Lakkoofsa bilbilaa keessan galchaa"
+      },
+      en: {
+        navHome: "Home",
+        navTickets: "Tickets",
+        navAccount: "Account",
+        buy: "Buy Ticket",
+        search: "Search",
+        ticketsTitle: "Tickets",
+        ticketsSub: "Enter your phone number to check your tickets"
+      }
+    };
+
+    const raffles = [
+      {
+        id: "r1",
+        title: "18 Gech Mekina Ekub",
+        subtitle: "Premium Raffle",
+        tag: "ENDING SOON",
+        price: "3,500 Birr",
+        sold: 2597,
+        total: 4500,
+        endsInSec: 2 * 86400 + 14 * 3600 + 32 * 60 + 25
+      },
+      {
+        id: "r2",
+        title: "17 Gech Mekina Ekub",
+        subtitle: "2017 MODEL",
+        tag: "ENDING SOON",
+        price: "4,000 Birr",
+        sold: 2214,
+        total: 4500,
+        endsInSec: 18 * 3600 + 11 * 60 + 25
+      }
+    ];
+
+    const winners = [
+      { name: "አዲሱ ዳግም", phone: "251911423304", lottery: "10 Gech Mekina Ekub", ticket: "#2112", prize: "BYD Leopard 8", date: "26/11/2026" },
+      { name: "Dhiba Fite", phone: "251912852861", lottery: "9 Gech EV Makina Equb", ticket: "#511", prize: "BYD LEOPARD8", date: "26/11/2026" },
+      { name: "Gaamamachu Gudina", phone: "251949105000", lottery: "Rivo Invincible Double 2022", ticket: "#804", prize: "Toyota Hilux", date: "25/11/2026" }
+    ];
+
+    const state = {
+      lang: "am",
+      heroSeconds: 6 * 86400 + 19 * 3600 + 46 * 60 + 46,
+      tickets: []
+    };
+
+    function formatParts(sec) {
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return [d, h, m, s].map(v => String(v).padStart(2, "0"));
+    }
+
+    function renderCountdown() {
+      const [d, h, m, s] = formatParts(state.heroSeconds);
+      const labels = ["ቀናት", "ሰዓት", "ደቂቃ", "ሰከንድ"];
+      document.getElementById("heroCountdown").innerHTML = [d, h, m, s]
+        .map((val, idx) => `<div class="time-box"><strong>${val}</strong><span>${labels[idx]}</span></div>`)
+        .join("");
+    }
+
+    function renderRaffles() {
+      const t = i18n[state.lang] || i18n.en;
+      document.getElementById("raffleList").innerHTML = raffles.map(r => {
+        const pct = Math.round((r.sold / r.total) * 100);
+        const [d, h, m, s] = formatParts(r.endsInSec);
+        return `
+          <div class="card">
+            <div class="card-header">
+              <span class="tag">${r.tag}</span>
+              <span class="muted">⏱ ${d}d ${h}:${m}:${s}</span>
+            </div>
+            <h3>${r.title}</h3>
+            <p class="muted">${r.subtitle}</p>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="muted">${r.sold.toLocaleString()} sold • ${pct}%</div>
+            <div class="card-footer">
+              <span class="price">${r.price}</span>
+              <button class="btn-gold" onclick="buyTicket('${r.title}', '${r.price}')">${t.buy} &gt;</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTickets() {
+      const phone = document.getElementById("phoneInput").value.trim() || "251935273112";
+      document.getElementById("accountPhone").textContent = phone;
+      const matching = state.tickets.filter(tk => tk.phone === phone);
+      document.getElementById("activeCount").textContent = matching.length;
+      document.getElementById("pendingCount").textContent = 0;
+      document.getElementById("totalCount").textContent = matching.length;
+
+      document.getElementById("userTicketsList").innerHTML = matching.length
+        ? matching.map(tk => `<div class="winner-card"><strong>${tk.lottery}</strong><span>Ticket ${tk.code} • ${tk.price}</span></div>`).join("")
+        : "No tickets found for this number yet.";
+    }
+
+    function buyTicket(lottery, price) {
+      const phone = document.getElementById("phoneInput").value.trim() || "251935273112";
+      const code = "#" + Math.floor(1000 + Math.random() * 9000);
+      state.tickets.push({ phone, lottery, price, code });
+      renderTickets();
+      if (tg && tg.showPopup) {
+        tg.showPopup({ title: "Ticket Reserved", message: `${lottery} — ${code}`, buttons: [{ type: "ok" }] });
+      } else {
+        alert(`Reserved ${lottery} (${code})`);
+      }
+    }
+
+    function applyLanguage() {
+      const t = i18n[state.lang] || i18n.en;
+      document.getElementById("navHome").textContent = t.navHome;
+      document.getElementById("navTickets").textContent = t.navTickets;
+      document.getElementById("navAccount").textContent = t.navAccount;
+      document.getElementById("heroBuyBtn").textContent = t.buy;
+      document.getElementById("searchBtn").textContent = t.search;
+      document.getElementById("ticketsTitle").textContent = t.ticketsTitle;
+      document.getElementById("ticketsSub").textContent = t.ticketsSub;
+      renderRaffles();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["home", "tickets", "account"].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
+        });
+      });
+    });
+
+    document.getElementById("langSelect").addEventListener("change", e => {
+      state.lang = e.target.value;
+      applyLanguage();
+    });
+
+    document.getElementById("heroBuyBtn").addEventListener("click", () => {
+      buyTicket("LEOPARD 8 2025 MODEL", "4 Tickets");
+    });
+
+    document.getElementById("searchBtn").addEventListener("click", renderTickets);
+
+    document.getElementById("winnersList").innerHTML = winners.map(w => `
+      <div class="winner-card">
+        <strong>${w.name}</strong>
+        <span class="muted">${w.phone}</span>
+        <span>Lottery: <strong style="color:#25d37b">${w.lottery}</strong></span>
+        <span>Ticket: <strong style="color:var(--gold)">${w.ticket}</strong></span>
+        <span>Prize: <strong>${w.prize}</strong></span>
+        <span class="muted">${w.date}</span>
+      </div>
+    `).join("");
+
+    const modal = document.getElementById("winnersModal");
+    document.getElementById("openWinnersBtn").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("closeWinnersBtn").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+
+    setInterval(() => {
+      if (state.heroSeconds > 0) state.heroSeconds--;
+      raffles.forEach(r => { if (r.endsInSec > 0) r.endsInSec--; });
+      renderCountdown();
+      renderRaffles();
+    }, 1000);
+
+    applyLanguage();
+    renderCountdown();
+    renderTickets();
+  </script>
+</body>
+</html>
