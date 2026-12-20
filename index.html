@@ -3,602 +3,516 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Getachew Fikadu Jirata</title>
+  <title>Getachew Fikadu — Car Raffle</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070a08;
-      --surface: #0f1712;
-      --emerald: #0d3b26;
-      --emerald-bright: #19a95c;
-      --gold: #e5a920;
-      --gold-dim: rgba(229, 169, 32, 0.16);
-      --text: #f4f7f5;
-      --muted: #9fb0a6;
-      --border: rgba(229, 169, 32, 0.24);
+      --bg: #050a08;
+      --card: #0b1612;
+      --card-2: #0f1f19;
+      --emerald: #10b981;
+      --emerald-dark: #065f46;
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: rgba(245, 158, 11, 0.28);
+      --danger: #ef4444;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #0c261c 0%, var(--bg) 55%);
       color: var(--text);
-      padding-bottom: 84px;
+      min-height: 100vh;
+      padding-bottom: 32px;
     }
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 14px; background: rgba(7, 10, 8, 0.94); border-bottom: 1px solid var(--border);
+
+    /* Language Entry Modal */
+    #langOverlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(180deg, #061812 0%, #030705 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; line-height: 1.1; }
+    #langOverlay.hidden { display: none; }
     .brand-badge {
-      width: 36px; height: 36px; border-radius: 10px; background: var(--gold); color: #111;
-      display: grid; place-items: center; font-weight: 900;
+      width: 72px; height: 72px; border-radius: 20px;
+      background: linear-gradient(135deg, var(--gold), #b45309);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 800; color: #050a08;
+      margin-bottom: 16px; box-shadow: 0 0 30px rgba(245,158,11,0.35);
     }
-    .controls { display: flex; align-items: center; gap: 6px; }
-    select, .icon-btn {
-      background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 7px 9px; font-size: 13px;
+    #langOverlay h1 { font-size: 22px; font-weight: 800; color: var(--gold-light); margin-bottom: 6px; }
+    #langOverlay p { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+    .lang-choice-btn {
+      width: 100%; max-width: 320px; padding: 15px 20px; margin-bottom: 12px;
+      border-radius: 14px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text);
+      font-size: 16px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
     }
-    .phone-banner {
-      margin: 12px 14px; padding: 12px; border-radius: 14px;
-      background: linear-gradient(135deg, #2b2108, #161206); border: 1px solid var(--gold);
-    }
-    .phone-banner p { margin: 0 0 10px; font-size: 13px; color: #f6e7bd; }
-    .btn-gold {
-      width: 100%; border: 0; border-radius: 11px; padding: 12px 14px;
-      background: var(--gold); color: #111; font-weight: 800; font-size: 15px; cursor: pointer;
-    }
-    .btn-dark {
-      border: 1px solid var(--border); border-radius: 11px; padding: 11px 14px;
-      background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer;
-    }
-    .card {
-      margin: 12px 14px; border-radius: 18px; overflow: hidden;
-      background: linear-gradient(180deg, var(--emerald) 0%, var(--surface) 100%);
-      border: 1px solid var(--border);
-    }
-    .card img { width: 100%; height: 210px; object-fit: cover; display: block; }
-    .card-body { padding: 14px; }
-    .rating { color: var(--gold); font-size: 13px; font-weight: 700; }
-    .title { margin: 4px 0 2px; font-size: 20px; font-weight: 800; }
-    .sub { color: var(--emerald-bright); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
-    .countdown {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-      margin: 12px 0; text-align: center;
-    }
-    .cd-box { background: rgba(0,0,0,0.45); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; }
-    .cd-num { font-size: 20px; font-weight: 900; color: var(--gold); }
-    .cd-lbl { font-size: 11px; color: var(--muted); }
-    .bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 8px 0; }
-    .bar > i { display: block; height: 100%; background: var(--emerald-bright); }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .pill-btn {
-      background: var(--gold); color: #111; border: 0; border-radius: 999px;
-      padding: 10px 16px; font-weight: 800; cursor: pointer;
-    }
-    .detail-panel {
-      margin: 12px 14px; padding: 14px; border-radius: 18px;
-      background: var(--surface); border: 1px solid var(--border);
-    }
-    .qty-box {
-      display: inline-flex; align-items: center; gap: 14px;
-      background: #090d0a; border: 1px solid var(--border); border-radius: 12px; padding: 6px 12px;
-    }
-    .qty-box button {
-      width: 32px; height: 32px; border-radius: 8px; border: 0;
-      background: var(--gold); color: #111; font-weight: 900; font-size: 18px;
-    }
-    .lottery-box {
-      margin: 12px 0; padding: 12px; border-radius: 12px;
-      background: var(--gold-dim); border: 1px solid var(--gold);
+    .lang-choice-btn:active { transform: scale(0.98); border-color: var(--gold); background: var(--emerald-dark); }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(5, 10, 8, 0.9); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chip { padding: 5px 9px; border-radius: 8px; background: #142219; border: 1px solid var(--border); font-size: 12px; }
-    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 50;
-      display: none; align-items: flex-end; justify-content: center;
+    .header-title { font-size: 15px; font-weight: 800; color: var(--gold-light); }
+    .header-sub { font-size: 11px; color: var(--emerald); }
+    .lang-mini {
+      display: flex; gap: 4px; background: var(--card);
+      padding: 3px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
-      background: #0c110e; border-top-left-radius: 22px; border-top-right-radius: 22px;
-      border: 1px solid var(--border); padding: 16px;
+    .lang-mini button {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 7px; cursor: pointer;
     }
+    .lang-mini button.active { background: var(--gold); color: #050a08; }
+
+    .container { max-width: 520px; margin: 0 auto; padding: 14px; }
+
+    /* Weekly Countdown */
+    .countdown-card {
+      background: linear-gradient(135deg, #0b241b, #08120e);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 16px;
+      text-align: center;
+    }
+    .countdown-label { font-size: 12px; color: var(--gold-light); font-weight: 700; margin-bottom: 10px; }
+    .timer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .timer-box {
+      background: rgba(0,0,0,0.45); border: 1px solid rgba(16,185,129,0.25);
+      border-radius: 10px; padding: 8px 4px;
+    }
+    .timer-val { font-size: 20px; font-weight: 800; color: #fff; line-height: 1.1; }
+    .timer-unit { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* Payment Accounts */
     .pay-card {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 18px;
     }
-    .upload-box {
-      border: 2px dashed var(--border); border-radius: 14px; padding: 18px;
-      text-align: center; cursor: pointer; margin: 10px 0;
+    .section-title { font-size: 14px; font-weight: 800; color: var(--gold-light); margin-bottom: 10px; }
+    .acct-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card-2); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+      border: 1px solid rgba(255,255,255,0.06);
     }
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-    .stat { padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); text-align: center; }
-    .stat b { display: block; font-size: 20px; color: var(--gold); }
-    input[type="text"], input[type="tel"] {
-      width: 100%; padding: 11px 12px; border-radius: 11px;
-      border: 1px solid var(--border); background: #fff; color: #111; font-size: 15px;
+    .acct-row:last-child { margin-bottom: 0; }
+    .acct-name { font-size: 12px; color: var(--emerald); font-weight: 700; }
+    .acct-num { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: 0.4px; }
+    .copy-btn {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #050a08; border: none; border-radius: 8px;
+      padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      background: #090d0b; border-top: 1px solid var(--border); padding: 8px 6px;
+
+    /* Car Cards */
+    .car-card {
+      background: var(--card); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px; overflow: hidden; margin-bottom: 16px;
+      transition: border-color 0.2s;
     }
-    .nav-btn {
-      background: none; border: 0; color: var(--muted); display: flex; flex-direction: column;
-      align-items: center; gap: 3px; font-size: 12px; padding: 6px; border-radius: 10px;
+    .car-card.selected { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(245,158,11,0.35); }
+    .car-img-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+    .car-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .price-pill {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(5, 10, 8, 0.88); border: 1px solid var(--gold);
+      color: var(--gold-light); font-weight: 800; font-size: 13px;
+      padding: 5px 11px; border-radius: 999px;
     }
-    .nav-btn.active { color: var(--gold); background: var(--gold-dim); font-weight: 700; }
-    .hidden { display: none; }
-    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px 14px; }
-    footer span { color: var(--gold); }
+    .car-body { padding: 14px; }
+    .car-title { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .car-meta { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    .select-btn {
+      width: 100%; padding: 11px; border-radius: 11px; border: none;
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+      color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .car-card.selected .select-btn {
+      background: linear-gradient(135deg, var(--gold), #b45309); color: #050a08;
+    }
+
+    /* Entry Form */
+    .form-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; margin-top: 8px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--gold-light); margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.14); background: var(--card-2);
+      color: #fff; font-size: 14px; outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--gold); }
+    .submit-btn {
+      width: 100%; padding: 14px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, var(--gold-light), #d97706);
+      color: #050a08; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 4px;
+    }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status-msg {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; display: none; text-align: center;
+    }
+    .status-msg.ok { display: block; background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid var(--emerald); }
+    .status-msg.err { display: block; background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid var(--danger); }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">GF</div>
-      <div>Getachew<br/>Fikadu</div>
+
+  <!-- Three-Language Entry Overlay -->
+  <div id="langOverlay">
+    <div class="brand-badge">GF</div>
+    <h1>Getachew Fikadu</h1>
+    <p>ቋንቋ ይምረጡ • Afaan Filadhaa • Choose Language</p>
+    <button class="lang-choice-btn" onclick="selectInitialLang('am')">
+      <span>አማርኛ</span><span>→</span>
+    </button>
+    <button class="lang-choice-btn" onclick="selectInitialLang('om')">
+      <span>Afaan Oromoo</span><span>→</span>
+    </button>
+    <button class="lang-choice-btn" onclick="selectInitialLang('en')">
+      <span>English</span><span>→</span>
+    </button>
+  </div>
+
+  <header>
+    <div>
+      <div class="header-title">Getachew Fikadu</div>
+      <div class="header-sub" id="t_subtitle">የመኪና ዕጣ መመዝገቢያ</div>
     </div>
-    <div class="controls">
-      <select id="langSelect" aria-label="Language">
-        <option value="am">አማርኛ</option>
-        <option value="om">Afaan Oromo</option>
-        <option value="en">English</option>
-      </select>
-      <button class="icon-btn" id="bellBtn" type="button">🔔</button>
+    <div class="lang-mini">
+      <button id="btn_am" onclick="setLang('am')">አማ</button>
+      <button id="btn_om" onclick="setLang('om')">OM</button>
+      <button id="btn_en" onclick="setLang('en')">EN</button>
     </div>
   </header>
 
-  <section id="viewHome">
-    <div class="phone-banner" id="phoneBanner">
-      <p id="phoneBannerText"></p>
-      <button class="btn-gold" id="sharePhoneBtn" type="button"></button>
-    </div>
-
-    <div id="raffleList"></div>
-
-    <div class="detail-panel hidden" id="detailPanel">
-      <div class="row-between">
-        <div>
-          <div class="sub" id="detailSub"></div>
-          <h2 class="title" id="detailTitle"></h2>
-        </div>
-        <button class="icon-btn" id="closeDetailBtn" type="button">✕</button>
-      </div>
-      <div class="countdown" id="detailCountdown"></div>
-      <div class="row-between" style="margin-top:8px;">
-        <div>
-          <div class="sub" id="priceLabel"></div>
-          <div style="font-size:22px;font-weight:900;color:var(--gold)" id="detailPrice"></div>
-        </div>
-        <div class="qty-box">
-          <button type="button" id="qtyMinus">−</button>
-          <span id="qtyVal">1</span>
-          <button type="button" id="qtyPlus">+</button>
-        </div>
-      </div>
-      <div class="lottery-box">
-        <div>
-          <strong id="lotteryTitle"></strong>
-          <div class="chips" id="pickedNumbers"></div>
-        </div>
-        <span class="chip" id="pickedCount">0</span>
-      </div>
-      <div class="action-grid">
-        <button class="btn-gold" id="quickPickBtn" type="button"></button>
-        <button class="btn-dark" id="openCheckoutBtn" type="button"></button>
+  <div class="container">
+    <!-- Weekly Resetting Countdown -->
+    <div class="countdown-card">
+      <div class="countdown-label" id="t_countdown_title">ሳምንታዊ የዕጣ ቆጠራ</div>
+      <div class="timer-grid">
+        <div class="timer-box"><div class="timer-val" id="cd_days">00</div><div class="timer-unit" id="t_days">ቀን</div></div>
+        <div class="timer-box"><div class="timer-val" id="cd_hours">00</div><div class="timer-unit" id="t_hours">ሰዓት</div></div>
+        <div class="timer-box"><div class="timer-val" id="cd_mins">00</div><div class="timer-unit" id="t_mins">ደቂቃ</div></div>
+        <div class="timer-box"><div class="timer-val" id="cd_secs">00</div><div class="timer-unit" id="t_secs">ሰከንድ</div></div>
       </div>
     </div>
-  </section>
 
-  <section id="viewTickets" class="hidden" style="padding:14px;">
-    <h2 class="title" id="ticketsHeading"></h2>
-    <p class="sub" id="ticketsSub"></p>
-    <div style="display:flex;gap:8px;margin-top:10px;">
-      <input type="tel" id="lookupPhone" placeholder="2519..." />
-      <button class="pill-btn" id="searchTicketsBtn" type="button">🔍 Search</button>
-    </div>
-    <div class="stats-grid">
-      <div class="stat"><b id="statActive">0</b><span id="lblActive">Active</span></div>
-      <div class="stat"><b id="statPending">0</b><span id="lblPending">Pending</span></div>
-      <div class="stat"><b id="statTotal">0</b><span id="lblTotal">Total</span></div>
-    </div>
-    <div id="ticketResults" class="card-body" style="text-align:center;color:var(--muted);"></div>
-  </section>
-
-  <section id="viewProfile" class="hidden" style="padding:14px;">
-    <div class="card" style="margin:0;">
-      <div class="card-body" style="display:flex;align-items:center;gap:12px;">
-        <div class="brand-badge" style="width:48px;height:48px;font-size:18px;">📞</div>
+    <!-- Payment Accounts -->
+    <div class="pay-card">
+      <div class="section-title" id="t_pay_title">የክፍያ አካውንቶች</div>
+      <div class="acct-row">
         <div>
-          <div class="sub" id="profileLabel">User Phone Number</div>
-          <div style="font-size:20px;font-weight:900;" id="profilePhone">Not shared yet</div>
+          <div class="acct-name">Telebirr</div>
+          <div class="acct-num">09 49 49 21 25</div>
         </div>
+        <button class="copy-btn" onclick="copyText('0949492125', this)" id="t_copy_1">ኮፒ</button>
+      </div>
+      <div class="acct-row">
+        <div>
+          <div class="acct-name">CBE</div>
+          <div class="acct-num">1000821038115</div>
+        </div>
+        <button class="copy-btn" onclick="copyText('1000821038115', this)" id="t_copy_2">ኮፒ</button>
       </div>
     </div>
-  </section>
 
-  <div class="modal-backdrop" id="checkoutModal">
-    <div class="modal">
-      <div class="row-between">
-        <div>
-          <h3 style="margin:0;" id="checkoutTitle"></h3>
-          <div class="sub" id="checkoutMeta"></div>
-        </div>
-        <button class="icon-btn" id="closeCheckoutBtn" type="button">✕</button>
-      </div>
-      <div class="bar" style="margin:12px 0;"><i id="checkoutBar" style="width:66%;"></i></div>
+    <!-- Car Raffles List -->
+    <div class="section-title" id="t_cars_title">የመኪና ዕጣዎች</div>
+    <div id="carsContainer"></div>
 
-      <div class="sub" style="margin-bottom:6px;" id="payHeading"></div>
-      <div class="pay-card">
-        <div><strong>Telebirr</strong><div class="sub">Getachew</div></div>
-        <strong>09 49 49 21 25</strong>
-      </div>
-      <div class="pay-card">
-        <div><strong>Commercial Bank of Ethiopia</strong><div class="sub">Getachew Fikadu Jirata</div></div>
-        <strong>1000821038115</strong>
+    <!-- Registration Form -->
+    <div class="form-card" id="entryFormCard">
+      <div class="section-title" id="t_form_title">መመዝገቢያ ቅጽ</div>
+
+      <div class="field">
+        <label id="t_lbl_raffle">የተመረጠ መኪና</label>
+        <select id="raffleSelect" onchange="onSelectChange()"></select>
       </div>
 
-      <label class="upload-box" for="receiptInput">
-        <div style="font-size:24px;">⬆</div>
-        <div><strong id="uploadTitle"></strong></div>
-        <div class="sub" id="uploadSub"></div>
-        <div id="receiptName" style="color:var(--gold);margin-top:6px;"></div>
-      </label>
-      <input type="file" id="receiptInput" accept="image/png,image/jpeg" class="hidden" />
-
-      <div style="margin-top:10px;">
-        <label class="sub" for="ekubInput" id="ekubLabel">መጠን</label>
-        <input type="text" id="ekubInput" placeholder="መጠን / Amount" style="margin-top:6px;" />
+      <div class="field">
+        <label id="t_lbl_phone">ስልክ ቁጥር</label>
+        <input type="tel" id="phoneInput" placeholder="09..." />
       </div>
 
-      <div class="action-grid" style="margin-top:14px;">
-        <button class="btn-dark" id="backStepBtn" type="button"></button>
-        <button class="btn-gold" id="submitOrderBtn" type="button"></button>
+      <div class="field">
+        <label id="t_lbl_numbers">የቲኬት ቁጥር / ብዛት</label>
+        <input type="text" id="numbersInput" placeholder="1" value="1" oninput="updateAmount()" />
       </div>
+
+      <div class="field">
+        <label id="t_lbl_amount">መጠን (ETB)</label>
+        <input type="text" id="amountInput" readonly />
+      </div>
+
+      <div class="field">
+        <label id="t_lbl_receipt">የክፍያ ማረጋገጫ ኮድ / Receipt</label>
+        <input type="text" id="receiptInput" placeholder="TXN..." />
+      </div>
+
+      <button class="submit-btn" id="submitBtn" onclick="submitEntry()">ላክ / መዝግብ</button>
+      <div class="status-msg" id="statusMsg"></div>
     </div>
   </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="Home" type="button">🏠 <span id="navHome">Home</span></button>
-    <button class="nav-btn" data-tab="Tickets" type="button">🎟 <span id="navTickets">ቲኬቶች</span></button>
-    <button class="nav-btn" data-tab="Profile" type="button">👤 <span id="navProfile">መገለጫ</span></button>
-  </nav>
-
-  <footer>
-    © 2026 Getachew Fikadu Jirata. All Rights Reserved. | Designed &amp; Developed by <span>Qaroo Soft</span>
-  </footer>
-
   <script>
-    const SHEET_URL = "https://script.google.com/macros/s/AKfycbxFPuxGDTTzTc_4lhl5TUVzza0xu7hvS3Gjy3Y_8Qe4Mepq59W_1Uovy7BcA7olL8hI/exec";
-    const tg = window.Telegram?.WebApp;
-    tg?.ready();
-    tg?.expand();
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxFPuxGDTTzTc_4lhl5TUVzza0xu7hvS3Gjy3Y_8Qe4Mepq59W_1Uovy7BcA7olL8hI/exec";
+
+    const RAFFLES = [
+      { id: "sino_casoni", name: "Sino Casoni 400", price: 9000, img: "assets/sinotruck.jpg" },
+      { id: "leopard_8", name: "Leopard 8", price: 8000, img: "assets/leopard8.jpg" },
+      { id: "leopard_7", name: "Leopard 7", price: 6000, img: "assets/leopard7.jpg" },
+      { id: "fsr_qetqet", name: "FSR Qetqet", price: 6000, img: "assets/fsr.jpg" },
+      { id: "byd_sealion", name: "BYD Sealion 06", price: 3500, img: "assets/sealion06.jpg" }
+    ];
 
     const I18N = {
       am: {
-        phoneBanner: "ውድ ደንበኞቻችን፣ ለመቀጠል የስልክ ቁጥርዎን ያጋሩ::",
-        sharePhone: "📱 ስልክ ቁጥር አጋራ",
-        days: "ቀናት", hours: "ሰዓት", mins: "ደቂቃ", secs: "ሰከንድ",
-        sold: "የተሸጡ", filled: "የተሞላ", remaining: "የቀሩ ቲኬቶች", buyTicket: "ቲኬት ይግዙ",
-        priceLabel: "የቲኬት ዋጋ", lotteryTitle: "የዕድል ቁጥሮችን ይምረጡ",
-        quickPick: "⚡ ፈጣን ምርጫ", select: "Select",
-        ticketsHeading: "ቲኬቶቼ", ticketsSub: "የዕጣ ግዢዎችዎን ይከታተሉ",
-        emptyTickets: "እስካሁን ምንም ቲኬት አልገዙም",
-        profileLabel: "የተጠቃሚ ስልክ ቁጥር", notShared: "ገና አልተጋራም",
-        checkoutTitle: "ግዢውን ያጠናቅቁ", checkoutMeta: "ደረጃ 2 ከ 3",
-        payHeading: "የክፍያ ሂሳቦች (መምረጥ አስፈላጊ አይደለም)",
-        uploadTitle: "የክፍያ ማረጋገጫ ያስገቡ", uploadSub: "PNG ወይም JPG እስከ 10MB",
-        ekubLabel: "መጠን", back: "ተመለስ", next: "ቀጥል >",
-        navHome: "መነሻ", navTickets: "ቲኬቶች", navProfile: "መገለጫ",
-        promptPhone: "ስልክ ቁጥር ያስገቡ (2519...)", savedAlert: "ትዕዛዙ ተቀምጧልና ተልኳል። ቲኬቶች ውስጥ ይመልከቱ።"
+        subtitle: "የመኪና ዕጣ መመዝገቢያ",
+        countdown: "ሳምንታዊ የዕጣ ቆጠራ (በየሳምንቱ ይታደሳል)",
+        days: "ቀን", hours: "ሰዓት", mins: "ደቂቃ", secs: "ሰከንድ",
+        payTitle: "የክፍያ አካውንቶች", copy: "ኮፒ", copied: "ተቀድቷል",
+        carsTitle: "የመኪና ዕጣዎች", select: "ይህን ምረጥ", selected: "ተመርጧል ✓",
+        formTitle: "መመዝገቢያ ቅጽ", lblRaffle: "የተመረጠ መኪና", lblPhone: "ስልክ ቁጥር",
+        lblNumbers: "የቲኬት ቁጥር (በኮማ ይለዩ ወይም ብዛት)", lblAmount: "መጠን (ETB)",
+        lblReceipt: "የክፍያ ማረጋገጫ ኮድ (Receipt)", submit: "ላክ / መዝግብ",
+        sending: "በመላክ ላይ...", ok: "ምዝገባዎ በተሳካ ሁኔታ ተልኳል!",
+        errFill: "እባክዎ ስልክ ቁጥር እና የክፍያ ማረጋገጫ ያስገቡ።",
+        errNet: "ስህተት ተፈጥሯል፣ እባክዎ ድጋሚ ይሞክሩ።"
       },
       om: {
-        phoneBanner: "Maamiltoota keenya kabajamoo, itti fufuuf lakkoofsa bilbila keessanii qoodaa.",
-        sharePhone: "📱 Lakkoofsa bilbila qoodi",
+        subtitle: "Galmee Carraa Konkolaataa",
+        countdown: "Lakkoofsa Torbanii (Torban Torbaniin Haaromfama)",
         days: "Guyyaa", hours: "Sa'aatii", mins: "Daqiiqaa", secs: "Sekondii",
-        sold: "Gurgurame", filled: "Guutame", remaining: "Tikkeetii hafe", buyTicket: "Tikkeetii bitaa",
-        priceLabel: "Gatii tikkeetii", lotteryTitle: "Lakkoofsa carraa filadhaa",
-        quickPick: "⚡ Filannoo saffisaa", select: "Filadhu",
-        ticketsHeading: "Tikkeetii koo", ticketsSub: "Bittaa carraa keessanii hordofaa",
-        emptyTickets: "Ammaaf tikkeetii hin bitne",
-        profileLabel: "Lakkoofsa bilbila fayyadamaa", notShared: "Hin qoodamne",
-        checkoutTitle: "Bittaa xumuraa", checkoutMeta: "Sadarkaa 2 kan 3",
-        payHeading: "Herrega kaffaltii",
-        uploadTitle: "Ragaa kaffaltii galchaa", uploadSub: "PNG ykn JPG hanga 10MB",
-        ekubLabel: "Hanga", back: "Duubatti", next: "Itti fufi >",
-        navHome: "Mana", navTickets: "Tikkeetii", navProfile: "Eenyummaa",
-        promptPhone: "Lakkoofsa bilbila galchaa (2519...)", savedAlert: "Ajajni galmaa'eera. Tikkeetii keessatti ilaalaa."
+        payTitle: "Herrega Kaffaltii", copy: "Koppii", copied: "Koppii ta'e",
+        carsTitle: "Carraa Konkolaataa", select: "Kana Filadhu", selected: "Filatameera ✓",
+        formTitle: "Unka Galmee", lblRaffle: "Konkolaataa Filatame", lblPhone: "Lakkoofsa Bilbilaa",
+        lblNumbers: "Lakkoofsa Tiikeetii / Baay'ina", lblAmount: "Hanga (ETB)",
+        lblReceipt: "Koodii Kaffaltii (Receipt)", submit: "Ergi / Galmeessi",
+        sending: "Ergamaa jira...", ok: "Galmeen keessan milkaa'inaan ergameera!",
+        errFill: "Maaloo lakkoofsa bilbilaa fi koodii kaffaltii galchaa.",
+        errNet: "Dogoggorri uumameera, maaloo irra deebi'aa yaalaa."
       },
       en: {
-        phoneBanner: "Dear customers, please share your phone number to continue.",
-        sharePhone: "📱 Share Phone Number",
+        subtitle: "Car Raffle Registration",
+        countdown: "Weekly Raffle Countdown (Resets Every Week)",
         days: "Days", hours: "Hours", mins: "Mins", secs: "Secs",
-        sold: "Sold", filled: "Filled", remaining: "Tickets left", buyTicket: "Buy Ticket",
-        priceLabel: "Ticket Price", lotteryTitle: "Pick Your Lucky Numbers",
-        quickPick: "⚡ Quick Pick", select: "Select",
-        ticketsHeading: "My Tickets", ticketsSub: "Track your raffle purchases",
-        emptyTickets: "No tickets purchased yet",
-        profileLabel: "User Phone Number", notShared: "Not shared yet",
-        checkoutTitle: "Complete Purchase", checkoutMeta: "Step 2 of 3",
-        payHeading: "Payment Accounts",
-        uploadTitle: "Upload Payment Receipt", uploadSub: "PNG or JPG up to 10MB",
-        ekubLabel: "Amount", back: "Back", next: "Next >",
-        navHome: "Home", navTickets: "Tickets", navProfile: "Profile",
-        promptPhone: "Enter phone number (2519...)", savedAlert: "Pending order saved & sent. Check Tickets."
+        payTitle: "Payment Accounts", copy: "Copy", copied: "Copied",
+        carsTitle: "Car Raffles", select: "Select Car", selected: "Selected ✓",
+        formTitle: "Entry Form", lblRaffle: "Selected Car", lblPhone: "Phone Number",
+        lblNumbers: "Ticket Numbers (comma-separated) or Qty", lblAmount: "Amount (ETB)",
+        lblReceipt: "Payment Receipt / Reference", submit: "Submit Entry",
+        sending: "Submitting...", ok: "Your entry has been submitted successfully!",
+        errFill: "Please enter your phone number and payment receipt.",
+        errNet: "Submission failed. Please try again."
       }
     };
 
-    const RAFFLES = [
-      { id: "leopard8", title: "LEOPARD 8 / 07", sub: "SUV MODEL", price: 8000, sold: 600, total: 4500, endsInSec: 6*86400 + 3600 + 240, img: "assets/leopard8.jpg" },
-      { id: "sealion06", title: "SEALION 06", sub: "PREMIUM EV", price: 3500, sold: 3012, total: 4500, endsInSec: 86400 + 19*3600 + 49*60 + 20, img: "assets/sealion06.jpg" },
-      { id: "sinotruck", title: "SINO TRUCK", sub: "NO LOGO", price: 12000, sold: 1450, total: 4500, endsInSec: 4*86400 + 7200, img: "assets/sinotruck.jpg" },
-      { id: "fsr", title: "FSR QETQET", sub: "GREEN & WHITE", price: 6500, sold: 2100, total: 4500, endsInSec: 2*86400 + 5400, img: "assets/fsr.jpg" }
-    ];
+    let currentLang = localStorage.getItem("gf_lang") || null;
+    let selectedCarId = RAFFLES[0].id;
 
-    const params = new URLSearchParams(location.search);
-    const startParam = tg?.initDataUnsafe?.start_param || "";
-    const langFromStart = startParam.startsWith("lang_") ? startParam.replace("lang_", "") : "";
-    const initialLang = params.get("lang") || langFromStart || localStorage.getItem("gf_lang") || "am";
-
-    const state = {
-      lang: ["am", "om", "en"].includes(initialLang) ? initialLang : "am",
-      phone: localStorage.getItem("gf_phone") || "",
-      selectedId: RAFFLES[0].id,
-      qty: 1,
-      numbers: [],
-      orders: JSON.parse(localStorage.getItem("gf_orders") || "[]")
-    };
-
-    const langSelect = document.getElementById("langSelect");
-    langSelect.value = state.lang;
-
-    function t() { return I18N[state.lang] || I18N.am; }
-
-    function applyLanguage() {
-      const m = t();
-      document.documentElement.lang = state.lang;
-      document.getElementById("phoneBannerText").textContent = m.phoneBanner;
-      document.getElementById("sharePhoneBtn").textContent = m.sharePhone;
-      document.getElementById("priceLabel").textContent = m.priceLabel;
-      document.getElementById("lotteryTitle").textContent = m.lotteryTitle;
-      document.getElementById("quickPickBtn").textContent = m.quickPick;
-      document.getElementById("openCheckoutBtn").textContent = m.select;
-      document.getElementById("ticketsHeading").textContent = m.ticketsHeading;
-      document.getElementById("ticketsSub").textContent = m.ticketsSub;
-      document.getElementById("profileLabel").textContent = m.profileLabel;
-      document.getElementById("checkoutTitle").textContent = m.checkoutTitle;
-      document.getElementById("checkoutMeta").textContent = m.checkoutMeta;
-      document.getElementById("payHeading").textContent = m.payHeading;
-      document.getElementById("uploadTitle").textContent = m.uploadTitle;
-      document.getElementById("uploadSub").textContent = m.uploadSub;
-      document.getElementById("ekubLabel").textContent = m.ekubLabel;
-      document.getElementById("backStepBtn").textContent = m.back;
-      document.getElementById("submitOrderBtn").textContent = m.next;
-      document.getElementById("navHome").textContent = m.navHome;
-      document.getElementById("navTickets").textContent = m.navTickets;
-      document.getElementById("navProfile").textContent = m.navProfile;
-      renderPhone();
-      renderRaffles();
-      renderTickets();
-      if (!document.getElementById("detailPanel").classList.contains("hidden")) {
-        openDetail(state.selectedId, false);
-      }
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
     }
 
-    function fmtTime(sec) {
-      const s = Math.max(0, sec);
-      return [
-        Math.floor(s / 86400),
-        Math.floor((s % 86400) / 3600),
-        Math.floor((s % 3600) / 60),
-        s % 60
-      ].map(n => String(n).padStart(2, "0"));
+    function selectInitialLang(lang) {
+      currentLang = lang;
+      localStorage.setItem("gf_lang", lang);
+      document.getElementById("langOverlay").classList.add("hidden");
+      setLang(lang);
     }
 
-    function renderPhone() {
-      const m = t();
-      const hasPhone = Boolean(state.phone);
-      document.getElementById("phoneBanner").classList.toggle("hidden", hasPhone);
-      document.getElementById("profilePhone").textContent = hasPhone ? state.phone : m.notShared;
-      if (!document.getElementById("lookupPhone").value && state.phone) {
-        document.getElementById("lookupPhone").value = state.phone;
-      }
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem("gf_lang", lang);
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+
+      ["am", "om", "en"].forEach(l => {
+        document.getElementById("btn_" + l).classList.toggle("active", l === lang);
+      });
+
+      document.getElementById("t_subtitle").textContent = t.subtitle;
+      document.getElementById("t_countdown_title").textContent = t.countdown;
+      document.getElementById("t_days").textContent = t.days;
+      document.getElementById("t_hours").textContent = t.hours;
+      document.getElementById("t_mins").textContent = t.mins;
+      document.getElementById("t_secs").textContent = t.secs;
+      document.getElementById("t_pay_title").textContent = t.payTitle;
+      document.getElementById("t_copy_1").textContent = t.copy;
+      document.getElementById("t_copy_2").textContent = t.copy;
+      document.getElementById("t_cars_title").textContent = t.carsTitle;
+      document.getElementById("t_form_title").textContent = t.formTitle;
+      document.getElementById("t_lbl_raffle").textContent = t.lblRaffle;
+      document.getElementById("t_lbl_phone").textContent = t.lblPhone;
+      document.getElementById("t_lbl_numbers").textContent = t.lblNumbers;
+      document.getElementById("t_lbl_amount").textContent = t.lblAmount;
+      document.getElementById("t_lbl_receipt").textContent = t.lblReceipt;
+      document.getElementById("submitBtn").textContent = t.submit;
+
+      renderCars();
+      updateAmount();
     }
 
-    function renderRaffles() {
-      const m = t();
-      const root = document.getElementById("raffleList");
-      root.innerHTML = RAFFLES.map(r => {
-        const pct = Math.round((r.sold / r.total) * 100);
-        const [d, h, mnt, s] = fmtTime(r.endsInSec);
-        return `
-          <article class="card">
-            <img src="${r.img}" alt="${r.title}" onerror="this.style.display='none'" />
-            <div class="card-body">
-              <div class="rating">★★★★★ 5.0</div>
-              <h3 class="title">${r.title}</h3>
-              <div class="sub">${r.sub}</div>
-              <div class="countdown">
-                <div class="cd-box"><div class="cd-num">${d}</div><div class="cd-lbl">${m.days}</div></div>
-                <div class="cd-box"><div class="cd-num">${h}</div><div class="cd-lbl">${m.hours}</div></div>
-                <div class="cd-box"><div class="cd-num">${mnt}</div><div class="cd-lbl">${m.mins}</div></div>
-                <div class="cd-box"><div class="cd-num">${s}</div><div class="cd-lbl">${m.secs}</div></div>
-              </div>
-              <div class="row-between"><span class="sub">${r.sold.toLocaleString()} ${m.sold}</span><span class="sub">${pct}% ${m.filled}</span></div>
-              <div class="bar"><i style="width:${pct}%"></i></div>
-              <div class="row-between" style="margin-top:8px;">
-                <span class="sub">${(r.total - r.sold).toLocaleString()} ${m.remaining}</span>
-                <button class="pill-btn" onclick="openDetail('${r.id}', true)">${m.buyTicket}</button>
-              </div>
-            </div>
-          </article>
+    function renderCars() {
+      const t = I18N[currentLang || "am"];
+      const container = document.getElementById("carsContainer");
+      const select = document.getElementById("raffleSelect");
+      container.innerHTML = "";
+      select.innerHTML = "";
+
+      RAFFLES.forEach(car => {
+        const isSel = car.id === selectedCarId;
+        const card = document.createElement("div");
+        card.className = "car-card" + (isSel ? " selected" : "");
+        card.innerHTML = `
+          <div class="car-img-wrap">
+            <img src="${car.img}" alt="${car.name}" loading="lazy" />
+            <div class="price-pill">${car.price.toLocaleString()} ETB</div>
+          </div>
+          <div class="car-body">
+            <div class="car-title">${car.name}</div>
+            <div class="car-meta">${car.price.toLocaleString()} ETB</div>
+            <button class="select-btn" onclick="chooseCar('${car.id}', true)">
+              ${isSel ? t.selected : t.select}
+            </button>
+          </div>
         `;
-      }).join("");
+        container.appendChild(card);
+
+        const opt = document.createElement("option");
+        opt.value = car.id;
+        opt.textContent = `${car.name} — ${car.price.toLocaleString()} ETB`;
+        if (isSel) opt.selected = true;
+        select.appendChild(opt);
+      });
     }
 
-    function openDetail(id, scroll = true) {
-      const m = t();
-      state.selectedId = id;
-      if (scroll) { state.qty = 1; state.numbers = []; }
-      const r = RAFFLES.find(x => x.id === id) || RAFFLES[0];
-      const [d, h, mnt, s] = fmtTime(r.endsInSec);
-      document.getElementById("detailSub").textContent = r.sub;
-      document.getElementById("detailTitle").textContent = r.title;
-      document.getElementById("detailPrice").textContent = `${r.price.toLocaleString()} Birr`;
-      document.getElementById("detailCountdown").innerHTML = `
-        <div class="cd-box"><div class="cd-num">${d}</div><div class="cd-lbl">${m.days}</div></div>
-        <div class="cd-box"><div class="cd-num">${h}</div><div class="cd-lbl">${m.hours}</div></div>
-        <div class="cd-box"><div class="cd-num">${mnt}</div><div class="cd-lbl">${m.mins}</div></div>
-        <div class="cd-box"><div class="cd-num">${s}</div><div class="cd-lbl">${m.secs}</div></div>
-      `;
-      renderQty();
-      const panel = document.getElementById("detailPanel");
-      panel.classList.remove("hidden");
-      if (scroll) panel.scrollIntoView({ behavior: "smooth" });
+    function chooseCar(id, scroll) {
+      selectedCarId = id;
+      renderCars();
+      updateAmount();
+      if (scroll) {
+        document.getElementById("entryFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
 
-    function renderQty() {
-      document.getElementById("qtyVal").textContent = state.qty;
-      document.getElementById("pickedCount").textContent = state.numbers.length;
-      document.getElementById("pickedNumbers").innerHTML = state.numbers.map(n => `<span class="chip">#${n}</span>`).join("");
+    function onSelectChange() {
+      selectedCarId = document.getElementById("raffleSelect").value;
+      renderCars();
+      updateAmount();
     }
 
-    function renderTickets() {
-      const m = t();
-      const q = document.getElementById("lookupPhone").value.trim();
-      const list = q ? state.orders.filter(o => o.phone.includes(q)) : state.orders;
-      document.getElementById("statActive").textContent = list.filter(o => o.status === "active").length;
-      document.getElementById("statPending").textContent = list.filter(o => o.status === "pending").length;
-      document.getElementById("statTotal").textContent = list.length;
-      const box = document.getElementById("ticketResults");
-      if (!list.length) {
-        box.innerHTML = `${m.emptyTickets}<br/><span class='sub'>${m.ticketsSub}</span>`;
+    function updateAmount() {
+      const car = RAFFLES.find(c => c.id === selectedCarId) || RAFFLES[0];
+      const raw = (document.getElementById("numbersInput").value || "").trim();
+      let qty = 1;
+      if (raw.includes(",")) {
+        qty = raw.split(",").filter(x => x.trim().length > 0).length || 1;
+      } else if (/^\d+$/.test(raw)) {
+        const n = parseInt(raw, 10);
+        qty = n > 0 && n <= 100 ? n : 1;
+      }
+      document.getElementById("amountInput").value = (car.price * qty).toLocaleString() + " ETB";
+    }
+
+    function copyText(text, btn) {
+      const t = I18N[currentLang || "am"];
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = t.copied;
+        setTimeout(() => (btn.textContent = t.copy), 1500);
+      });
+    }
+
+    // Weekly Auto-Resetting Countdown (resets every Sunday 23:59:59 local time)
+    function updateCountdown() {
+      const now = new Date();
+      const target = new Date(now);
+      const day = now.getDay(); // 0 = Sun
+      const daysUntilEndOfWeek = day === 0 ? 0 : 7 - day;
+      target.setDate(now.getDate() + daysUntilEndOfWeek);
+      target.setHours(23, 59, 59, 999);
+      if (target <= now) target.setDate(target.getDate() + 7);
+
+      const diff = Math.max(0, target - now);
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+
+      document.getElementById("cd_days").textContent = String(d).padStart(2, "0");
+      document.getElementById("cd_hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cd_mins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cd_secs").textContent = String(s).padStart(2, "0");
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    async function submitEntry() {
+      const t = I18N[currentLang || "am"];
+      const car = RAFFLES.find(c => c.id === selectedCarId) || RAFFLES[0];
+      const phone = document.getElementById("phoneInput").value.trim();
+      const numbers = document.getElementById("numbersInput").value.trim() || "1";
+      const amount = document.getElementById("amountInput").value.trim();
+      const receipt = document.getElementById("receiptInput").value.trim();
+      const msg = document.getElementById("statusMsg");
+      const btn = document.getElementById("submitBtn");
+
+      if (!phone || !receipt) {
+        msg.className = "status-msg err";
+        msg.textContent = t.errFill;
         return;
       }
-      box.innerHTML = list.map(o => `
-        <div class="pay-card" style="text-align:left;">
-          <div><strong>${o.raffle}</strong><div class="sub">${o.phone} • ${o.numbers.map(n => "#" + n).join(", ")}</div></div>
-          <span class="chip">${o.status}</span>
-        </div>
-      `).join("");
+
+      btn.disabled = true;
+      btn.textContent = t.sending;
+      msg.className = "status-msg";
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            time: new Date().toISOString(),
+            raffle: car.name,
+            phone,
+            numbers,
+            ekub: amount,
+            receipt,
+            status: "Pending"
+          })
+        });
+        msg.className = "status-msg ok";
+        msg.textContent = t.ok;
+        document.getElementById("receiptInput").value = "";
+      } catch (e) {
+        msg.className = "status-msg err";
+        msg.textContent = t.errNet;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t.submit;
+      }
     }
 
-    langSelect.addEventListener("change", () => {
-      state.lang = langSelect.value;
-      localStorage.setItem("gf_lang", state.lang);
-      const url = new URL(location.href);
-      url.searchParams.set("lang", state.lang);
-      history.replaceState(null, "", url.toString());
-      applyLanguage();
-    });
-
-    document.getElementById("sharePhoneBtn").addEventListener("click", () => {
-      const savePhone = (num) => {
-        state.phone = num;
-        localStorage.setItem("gf_phone", num);
-        renderPhone();
-        renderTickets();
-      };
-      if (tg?.requestContact) {
-        tg.requestContact((ok, res) => {
-          const phone = res?.responseUnsafe?.contact?.phone_number || prompt(t().promptPhone);
-          if (ok && phone) savePhone(phone.replace(/\D/g, ""));
-        });
-      } else {
-        const manual = prompt(t().promptPhone);
-        if (manual) savePhone(manual.replace(/\D/g, ""));
-      }
-    });
-
-    document.getElementById("qtyMinus").addEventListener("click", () => {
-      state.qty = Math.max(1, state.qty - 1);
-      state.numbers = state.numbers.slice(0, state.qty);
-      renderQty();
-    });
-    document.getElementById("qtyPlus").addEventListener("click", () => {
-      state.qty = Math.min(20, state.qty + 1);
-      renderQty();
-    });
-    document.getElementById("quickPickBtn").addEventListener("click", () => {
-      const set = new Set();
-      while (set.size < state.qty) set.add(Math.floor(1000 + Math.random() * 9000));
-      state.numbers = [...set];
-      renderQty();
-    });
-    document.getElementById("closeDetailBtn").addEventListener("click", () => {
-      document.getElementById("detailPanel").classList.add("hidden");
-    });
-
-    const modal = document.getElementById("checkoutModal");
-    document.getElementById("openCheckoutBtn").addEventListener("click", () => {
-      if (!state.numbers.length) {
-        const set = new Set();
-        while (set.size < state.qty) set.add(Math.floor(1000 + Math.random() * 9000));
-        state.numbers = [...set];
-        renderQty();
-      }
-      modal.classList.add("open");
-    });
-    document.getElementById("closeCheckoutBtn").addEventListener("click", () => modal.classList.remove("open"));
-    document.getElementById("backStepBtn").addEventListener("click", () => modal.classList.remove("open"));
-
-    document.getElementById("receiptInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (file.size > 10 * 1024 * 1024) return alert("Max 10MB");
-      document.getElementById("receiptName").textContent = file.name;
-    });
-
-    document.getElementById("submitOrderBtn").addEventListener("click", () => {
-      const r = RAFFLES.find(x => x.id === state.selectedId) || RAFFLES[0];
-      const order = {
-        raffle: r.title,
-        phone: state.phone || document.getElementById("lookupPhone").value.trim() || "251900000000",
-        numbers: state.numbers,
-        ekub: document.getElementById("ekubInput").value.trim(),
-        receiptName: document.getElementById("receiptName").textContent.trim(),
-        lang: state.lang,
-        status: "pending"
-      };
-      state.orders.unshift(order);
-      localStorage.setItem("gf_orders", JSON.stringify(state.orders));
-
-      fetch(SHEET_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify(order)
-      }).catch(() => {});
-
-      modal.classList.remove("open");
-      renderTickets();
-      tg?.showAlert ? tg.showAlert(t().savedAlert) : alert(t().savedAlert);
-    });
-
-    document.getElementById("searchTicketsBtn").addEventListener("click", renderTickets);
-
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
-        document.getElementById("viewHome").classList.toggle("hidden", tab !== "Home");
-        document.getElementById("viewTickets").classList.toggle("hidden", tab !== "Tickets");
-        document.getElementById("viewProfile").classList.toggle("hidden", tab !== "Profile");
-        if (tab === "Tickets") renderTickets();
-      });
-    });
-
-    setInterval(() => {
-      RAFFLES.forEach(r => { if (r.endsInSec > 0) r.endsInSec -= 1; });
-      renderRaffles();
-    }, 1000);
-
-    applyLanguage();
+    // Always show 3-language entry screen on launch, pre-selecting saved language
+    setLang(currentLang || "am");
   </script>
 </body>
 </html>
