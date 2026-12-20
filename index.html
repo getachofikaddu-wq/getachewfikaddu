@@ -1,489 +1,534 @@
 <!DOCTYPE html>
-<html lang="am">
+<html lang="am" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Getachew Fikadu — Car Raffle</title>
+  <title>Getachew Fikadu Jirata — Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050a08;
-      --card: #0b1612;
-      --card-2: #0f1f19;
-      --emerald: #10b981;
-      --emerald-dark: #065f46;
-      --gold: #f59e0b;
-      --gold-light: #fbbf24;
-      --text: #f3f4f6;
+      --bg: #050706;
+      --surface: #0d1210;
+      --surface-2: #141c18;
+      --emerald-panel: linear-gradient(180deg, #1b4d38 0%, #0d2b1f 65%, #07140e 100%);
+      --text: #f9fafb;
       --muted: #9ca3af;
-      --border: rgba(245, 158, 11, 0.28);
-      --danger: #ef4444;
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --green: #10b981;
+      --border: rgba(245, 158, 11, 0.25);
+      --nav-bg: #0b0d0c;
+      --timer-bg: #f3f4f6;
+      --timer-text: #f59e0b;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f6f5;
+      --surface: #ffffff;
+      --surface-2: #eef2f0;
+      --emerald-panel: linear-gradient(180deg, #1f5c43 0%, #123828 65%, #0b2118 100%);
+      --text: #111827;
+      --muted: #4b5563;
+      --gold: #eab308;
+      --gold-bright: #f59e0b;
+      --green: #059669;
+      --border: rgba(17, 24, 39, 0.12);
+      --nav-bg: #ffffff;
+      --timer-bg: #ffffff;
+      --timer-text: #f59e0b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
-      background: radial-gradient(circle at top, #0c261c 0%, var(--bg) 55%);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 32px;
+      padding-bottom: 84px;
+      transition: background 0.2s, color 0.2s;
     }
 
-    /* Language Entry Modal */
-    #langOverlay {
-      position: fixed; inset: 0; z-index: 9999;
-      background: linear-gradient(180deg, #061812 0%, #030705 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; text-align: center;
-    }
-    #langOverlay.hidden { display: none; }
-    .brand-badge {
-      width: 72px; height: 72px; border-radius: 20px;
-      background: linear-gradient(135deg, var(--gold), #b45309);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 28px; font-weight: 800; color: #050a08;
-      margin-bottom: 16px; box-shadow: 0 0 30px rgba(245,158,11,0.35);
-    }
-    #langOverlay h1 { font-size: 22px; font-weight: 800; color: var(--gold-light); margin-bottom: 6px; }
-    #langOverlay p { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
-    .lang-choice-btn {
-      width: 100%; max-width: 320px; padding: 15px 20px; margin-bottom: 12px;
-      border-radius: 14px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--text);
-      font-size: 16px; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between;
-      transition: transform 0.15s, border-color 0.15s, background 0.15s;
-    }
-    .lang-choice-btn:active { transform: scale(0.98); border-color: var(--gold); background: var(--emerald-dark); }
-
-    /* Header */
-    header {
-      position: sticky; top: 0; z-index: 100;
-      background: rgba(5, 10, 8, 0.9); backdrop-filter: blur(10px);
+    /* Top Header matching screenshot */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .header-title { font-size: 15px; font-weight: 800; color: var(--gold-light); }
-    .header-sub { font-size: 11px; color: var(--emerald); }
-    .lang-mini {
-      display: flex; gap: 4px; background: var(--card);
-      padding: 3px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .trophy {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
     }
-    .lang-mini button {
-      border: none; background: transparent; color: var(--muted);
-      font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 7px; cursor: pointer;
+    .brand-name { font-size: 13px; font-weight: 800; color: var(--gold-bright); line-height: 1.1; }
+    html[data-theme="light"] .brand-name { color: #d97706; }
+
+    .controls { display: flex; align-items: center; gap: 6px; }
+    .lang-select {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 10px; font-size: 12px; font-weight: 700; outline: none;
     }
-    .lang-mini button.active { background: var(--gold); color: #050a08; }
-
-    .container { max-width: 520px; margin: 0 auto; padding: 14px; }
-
-    /* Weekly Countdown */
-    .countdown-card {
-      background: linear-gradient(135deg, #0b241b, #08120e);
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--surface-2); color: var(--gold-bright);
       border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 16px;
-      text-align: center;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; cursor: pointer; position: relative;
     }
-    .countdown-label { font-size: 12px; color: var(--gold-light); font-weight: 700; margin-bottom: 10px; }
-    .timer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .timer-box {
-      background: rgba(0,0,0,0.45); border: 1px solid rgba(16,185,129,0.25);
-      border-radius: 10px; padding: 8px 4px;
-    }
-    .timer-val { font-size: 20px; font-weight: 800; color: #fff; line-height: 1.1; }
-    .timer-unit { font-size: 10px; color: var(--muted); margin-top: 2px; }
-
-    /* Payment Accounts */
-    .pay-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 18px;
-    }
-    .section-title { font-size: 14px; font-weight: 800; color: var(--gold-light); margin-bottom: 10px; }
-    .acct-row {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--card-2); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
-      border: 1px solid rgba(255,255,255,0.06);
-    }
-    .acct-row:last-child { margin-bottom: 0; }
-    .acct-name { font-size: 12px; color: var(--emerald); font-weight: 700; }
-    .acct-num { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: 0.4px; }
-    .copy-btn {
-      background: linear-gradient(135deg, var(--gold), #d97706);
-      color: #050a08; border: none; border-radius: 8px;
-      padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    .notif-dot {
+      position: absolute; top: 6px; right: 7px;
+      width: 7px; height: 7px; border-radius: 50%; background: #ef4444;
     }
 
-    /* Car Cards */
-    .car-card {
-      background: var(--card); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 18px; overflow: hidden; margin-bottom: 16px;
-      transition: border-color 0.2s;
+    .wrap { max-width: 480px; margin: 0 auto; padding: 12px; }
+
+    /* Hero Card (Leopard 8) */
+    .hero-card {
+      border-radius: 18px; overflow: hidden;
+      background: var(--emerald-panel);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
     }
-    .car-card.selected { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(245,158,11,0.35); }
-    .car-img-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
-    .car-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .price-pill {
+    .hero-img-box { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #0b1410; }
+    .hero-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .stars {
+      position: absolute; top: 10px; right: 12px;
+      color: #facc15; font-size: 14px; letter-spacing: 1px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+    }
+    .hero-body { padding: 16px; color: #fff; }
+    .hero-title { font-size: 20px; font-weight: 800; letter-spacing: 0.3px; }
+    .hero-sub { font-size: 12px; color: #a7f3d0; font-weight: 700; margin-top: 2px; margin-bottom: 12px; }
+
+    .countdown-label { font-size: 12px; color: #d1fae5; margin-bottom: 8px; }
+    .timer-row { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+    .timer-cell {
+      flex: 1; background: var(--timer-bg); border-radius: 10px;
+      padding: 8px 4px; text-align: center;
+    }
+    .timer-num { font-size: 18px; font-weight: 800; color: var(--timer-text); line-height: 1.1; }
+    .timer-unit { font-size: 10px; color: #4b5563; margin-top: 2px; }
+    .colon { color: #fbbf24; font-weight: 800; }
+
+    .prog-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+    .prog-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; margin-bottom: 6px; }
+    .prog-fill { height: 100%; border-radius: 999px; background: #10b981; }
+    .prog-rem { font-size: 11px; color: #cbd5e1; margin-bottom: 14px; }
+
+    .hero-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .buyers { font-size: 12px; color: #e5e7eb; }
+    .buyers strong { display: block; font-size: 16px; color: #fff; }
+    .buy-pill-btn {
+      background: linear-gradient(180deg, #fbbf24, #f59e0b);
+      color: #111827; border: none; border-radius: 14px;
+      padding: 12px 18px; font-size: 14px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .badge-num {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #111827; color: #fbbf24;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px;
+    }
+
+    /* Compact Ekub Cards (Cars 2 & 3) */
+    .ekub-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .ekub-img { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #111; }
+    .ekub-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tag-left {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(0,0,0,0.65); color: #fbbf24;
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    }
+    .tag-right {
       position: absolute; top: 10px; right: 10px;
-      background: rgba(5, 10, 8, 0.88); border: 1px solid var(--gold);
-      color: var(--gold-light); font-weight: 800; font-size: 13px;
-      padding: 5px 11px; border-radius: 999px;
+      background: rgba(0,0,0,0.65); color: #fff;
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
     }
-    .car-body { padding: 14px; }
-    .car-title { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 4px; }
-    .car-meta { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-    .select-btn {
-      width: 100%; padding: 11px; border-radius: 11px; border: none;
-      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
-      color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+    .ekub-body { padding: 14px; }
+    .ekub-title { font-size: 16px; font-weight: 800; }
+    .ekub-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .bar-gold { height: 100%; border-radius: 999px; background: #f59e0b; }
+    .ekub-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 10px; gap: 8px;
     }
-    .car-card.selected .select-btn {
-      background: linear-gradient(135deg, var(--gold), #b45309); color: #050a08;
+    .ekub-price { font-size: 15px; font-weight: 800; color: var(--gold-bright); }
+    .ekub-btn {
+      background: #f59e0b; color: #111827; border: none;
+      border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
     }
 
-    /* Entry Form */
-    .form-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 16px; margin-top: 8px;
+    /* Payment Accounts Box */
+    .acct-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
     }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--gold-light); margin-bottom: 5px; }
-    .field input, .field select {
-      width: 100%; padding: 11px 12px; border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.14); background: var(--card-2);
-      color: #fff; font-size: 14px; outline: none;
+    .acct-title { font-size: 14px; font-weight: 800; color: var(--gold-bright); margin-bottom: 10px; }
+    .acct-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface-2); padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
     }
-    .field input:focus, .field select:focus { border-color: var(--gold); }
+    .acct-item:last-child { margin-bottom: 0; }
+    .copy-btn {
+      background: #f59e0b; color: #111827; border: none;
+      border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Tickets & Account Views */
+    .view { display: none; }
+    .view.active { display: block; }
+    .search-row { display: flex; gap: 8px; margin: 12px 0 14px; }
+    .search-row input {
+      flex: 1; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: #ffffff; color: #111827;
+      font-size: 15px; font-weight: 700; outline: none;
+    }
+    .search-btn {
+      background: #f59e0b; color: #111827; border: none;
+      border-radius: 12px; padding: 0 16px; font-weight: 800; cursor: pointer;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+    .stat-box { background: var(--surface-2); border-radius: 14px; padding: 14px 8px; text-align: center; }
+    .stat-num { font-size: 22px; font-weight: 800; }
+    .stat-num.g { color: #10b981; }
+    .stat-num.y { color: #f59e0b; }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+    .empty-state { text-align: center; padding: 28px 12px; color: var(--muted); }
+
+    .phone-banner {
+      background: var(--emerald-panel); border-radius: 16px; padding: 16px;
+      display: flex; align-items: center; gap: 14px; color: #fff; margin-bottom: 14px;
+    }
+    .phone-icon {
+      width: 52px; height: 52px; border-radius: 14px; background: #f59e0b;
+      color: #111827; display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+
+    /* Checkout Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 120;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 480px; background: var(--surface);
+      border-top-left-radius: 20px; border-top-right-radius: 20px;
+      padding: 18px; border-top: 1px solid var(--border);
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
     .submit-btn {
-      width: 100%; padding: 14px; border-radius: 12px; border: none;
-      background: linear-gradient(135deg, var(--gold-light), #d97706);
-      color: #050a08; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 4px;
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: #f59e0b; color: #111827; font-size: 15px; font-weight: 800; cursor: pointer;
     }
-    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .status-msg {
-      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
-      font-size: 13px; font-weight: 600; display: none; text-align: center;
+    .msg { margin-top: 10px; font-size: 13px; text-align: center; color: #10b981; font-weight: 700; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+      background: var(--nav-bg); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px 10px;
     }
-    .status-msg.ok { display: block; background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid var(--emerald); }
-    .status-msg.err { display: block; background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid var(--danger); }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 700; cursor: pointer; padding: 6px; border-radius: 12px;
+    }
+    .nav-btn.active {
+      color: var(--gold-bright);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
   </style>
 </head>
 <body>
 
-  <!-- Three-Language Entry Overlay -->
-  <div id="langOverlay">
-    <div class="brand-badge">GF</div>
-    <h1>Getachew Fikadu</h1>
-    <p>ቋንቋ ይምረጡ • Afaan Filadhaa • Choose Language</p>
-    <button class="lang-choice-btn" onclick="selectInitialLang('am')">
-      <span>አማርኛ</span><span>→</span>
-    </button>
-    <button class="lang-choice-btn" onclick="selectInitialLang('om')">
-      <span>Afaan Oromoo</span><span>→</span>
-    </button>
-    <button class="lang-choice-btn" onclick="selectInitialLang('en')">
-      <span>English</span><span>→</span>
-    </button>
-  </div>
-
-  <header>
-    <div>
-      <div class="header-title">Getachew Fikadu</div>
-      <div class="header-sub" id="t_subtitle">የመኪና ዕጣ መመዝገቢያ</div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="trophy">🏆</div>
+      <div class="brand-name">Getachew<br>Fikadu</div>
     </div>
-    <div class="lang-mini">
-      <button id="btn_am" onclick="setLang('am')">አማ</button>
-      <button id="btn_om" onclick="setLang('om')">OM</button>
-      <button id="btn_en" onclick="setLang('en')">EN</button>
+    <div class="controls">
+      <select class="lang-select" id="langSelect" onchange="changeLang(this.value)">
+        <option value="am">🌐 Amharic</option>
+        <option value="om">🌐 Afaan Oromoo</option>
+        <option value="en">🌐 English</option>
+      </select>
+      <button class="icon-btn" onclick="switchTab('tickets')" title="Notifications">
+        🔔<span class="notif-dot"></span>
+      </button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Light / Dark Mode">☀️</button>
     </div>
   </header>
 
-  <div class="container">
-    <!-- Weekly Resetting Countdown -->
-    <div class="countdown-card">
-      <div class="countdown-label" id="t_countdown_title">ሳምንታዊ የዕጣ ቆጠራ</div>
-      <div class="timer-grid">
-        <div class="timer-box"><div class="timer-val" id="cd_days">00</div><div class="timer-unit" id="t_days">ቀን</div></div>
-        <div class="timer-box"><div class="timer-val" id="cd_hours">00</div><div class="timer-unit" id="t_hours">ሰዓት</div></div>
-        <div class="timer-box"><div class="timer-val" id="cd_mins">00</div><div class="timer-unit" id="t_mins">ደቂቃ</div></div>
-        <div class="timer-box"><div class="timer-val" id="cd_secs">00</div><div class="timer-unit" id="t_secs">ሰከንድ</div></div>
-      </div>
-    </div>
-
-    <!-- Payment Accounts -->
-    <div class="pay-card">
-      <div class="section-title" id="t_pay_title">የክፍያ አካውንቶች</div>
-      <div class="acct-row">
-        <div>
-          <div class="acct-name">Telebirr</div>
-          <div class="acct-num">09 49 49 21 25</div>
+  <div class="wrap">
+    <!-- HOME VIEW (3 Cars only) -->
+    <section class="view active" id="view-home">
+      <!-- 1. LEOPARD 8 2025 MODEL -->
+      <article class="hero-card">
+        <div class="hero-img-box">
+          <img src="assets/leopard8.jpg" onerror="this.src='https://raw.githubusercontent.com/getachofikaddu-wq/getachewfikaddu/main/assets/leopard8.jpg'" alt="LEOPARD 8 2025 MODEL" />
+          <div class="stars">★★★★★</div>
         </div>
-        <button class="copy-btn" onclick="copyText('0949492125', this)" id="t_copy_1">ኮፒ</button>
-      </div>
-      <div class="acct-row">
-        <div>
-          <div class="acct-name">CBE</div>
-          <div class="acct-num">1000821038115</div>
+        <div class="hero-body">
+          <div class="hero-title">LEOPARD 8 2025 MODEL</div>
+          <div class="hero-sub">SILVER COLOR</div>
+          <div class="countdown-label" id="t_rem">የቀረ ጊዜ</div>
+          <div class="timer-row">
+            <div class="timer-cell"><div class="timer-num" id="cd_d">05</div><div class="timer-unit" id="u_d">ቀናት</div></div>
+            <span class="colon">:</span>
+            <div class="timer-cell"><div class="timer-num" id="cd_h">04</div><div class="timer-unit" id="u_h">ሰዓት</div></div>
+            <span class="colon">:</span>
+            <div class="timer-cell"><div class="timer-num" id="cd_m">24</div><div class="timer-unit" id="u_m">ደቂቃ</div></div>
+            <span class="colon">:</span>
+            <div class="timer-cell"><div class="timer-num" id="cd_s">01</div><div class="timer-unit" id="u_s">ሰከንድ</div></div>
+          </div>
+          <div class="prog-meta">
+            <span>1,276 <span id="t_sold">የተሸጡ</span></span>
+            <span>28% <span id="t_full">የተሞላ</span></span>
+          </div>
+          <div class="prog-track"><div class="prog-fill" style="width: 28%;"></div></div>
+          <div class="prog-rem">3,224 <span id="t_left">የቀሩ ቲኬቶች</span></div>
+          <div class="hero-footer">
+            <div class="buyers"><span id="t_buyers">ተሳታፊዎች</span><strong>1,276</strong></div>
+            <button class="buy-pill-btn" onclick="openCheckout('LEOPARD 8 2025 MODEL', 3500)">
+              <span class="badge-num">4</span> <span id="t_buy_hero">ቲኬት ይግዙ</span>
+            </button>
+          </div>
         </div>
-        <button class="copy-btn" onclick="copyText('1000821038115', this)" id="t_copy_2">ኮፒ</button>
+      </article>
+
+      <!-- 2. 18 Gech Mekina Ekub (3,500 Birr) -->
+      <article class="ekub-card">
+        <div class="ekub-img">
+          <img src="assets/sealion06.jpg" onerror="this.src='https://raw.githubusercontent.com/getachofikaddu-wq/getachewfikaddu/main/assets/sealion06.jpg'" alt="18 Gech Mekina Ekub" />
+          <span class="tag-left">ENDING SOON</span>
+          <span class="tag-right">⏱ 23:10:49</span>
+        </div>
+        <div class="ekub-body">
+          <div class="ekub-title">18 Gech Mekina Ekub</div>
+          <div class="ekub-sub">Premium Raffle</div>
+          <div class="prog-meta">
+            <span>3,602 <span id="t_sold2">የተሸጡ</span></span>
+            <span>80% <span id="t_full2">የተሞላ</span></span>
+          </div>
+          <div class="prog-track"><div class="bar-gold" style="width: 80%;"></div></div>
+          <div class="prog-rem">898 <span id="t_left2">የቀሩ ቲኬቶች</span></div>
+          <div class="ekub-foot">
+            <div class="ekub-price">3,500 Birr</div>
+            <button class="ekub-btn" onclick="openCheckout('18 Gech Mekina Ekub', 3500)">ቲኬት ይግዙ &gt;</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. 17 Gech Mekina Ekub (4,000 Birr) -->
+      <article class="ekub-card">
+        <div class="ekub-img">
+          <img src="assets/sinotruck.jpg" onerror="this.src='https://raw.githubusercontent.com/getachofikaddu-wq/getachewfikaddu/main/assets/sinotruck.jpg'" alt="17 Gech Mekina Ekub" />
+          <span class="tag-left">ENDING SOON</span>
+          <span class="tag-right">⏱ 2d 02:49:18</span>
+        </div>
+        <div class="ekub-body">
+          <div class="ekub-title">17 Gech Mekina Ekub</div>
+          <div class="ekub-sub">2017 MODEL</div>
+          <div class="prog-meta">
+            <span>2,655 <span id="t_sold3">የተሸጡ</span></span>
+            <span>59% <span id="t_full3">የተሞላ</span></span>
+          </div>
+          <div class="prog-track"><div class="bar-gold" style="width: 59%;"></div></div>
+          <div class="prog-rem">1,845 <span id="t_left3">የቀሩ ቲኬቶች</span></div>
+          <div class="ekub-foot">
+            <div class="ekub-price">4,000 Birr</div>
+            <button class="ekub-btn" onclick="openCheckout('17 Gech Mekina Ekub', 4000)">ቲኬት ይግዙ &gt;</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Payment Accounts -->
+      <div class="acct-card">
+        <div class="acct-title">Payment Accounts</div>
+        <div class="acct-item">
+          <div><strong>Telebirr:</strong> 0949492125</div>
+          <button class="copy-btn" onclick="copyAcct('0949492125', this)">Copy</button>
+        </div>
+        <div class="acct-item">
+          <div><strong>CBE:</strong> 1000821038115</div>
+          <button class="copy-btn" onclick="copyAcct('1000821038115', this)">Copy</button>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Car Raffles List -->
-    <div class="section-title" id="t_cars_title">የመኪና ዕጣዎች</div>
-    <div id="carsContainer"></div>
+    <!-- TICKETS VIEW -->
+    <section class="view" id="view-tickets">
+      <h2 style="font-size:24px;font-weight:800;margin-top:8px;">ቲኬቶቼ</h2>
+      <p style="color:var(--muted);font-size:13px;margin-top:4px;">የዕጣ ግዢዎችዎን ይከታተሉ</p>
+      <div class="search-row">
+        <input id="ticketPhone" type="tel" value="0949492125" placeholder="0949492125" />
+        <button class="search-btn" onclick="searchTickets()">🔍 Search</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num g" id="stActive">0</div><div class="stat-lbl">Active</div></div>
+        <div class="stat-box"><div class="stat-num y" id="stPending">0</div><div class="stat-lbl">Pending</div></div>
+        <div class="stat-box"><div class="stat-num" id="stTotal">0</div><div class="stat-lbl">Total</div></div>
+      </div>
+      <div class="empty-state" id="ticketEmpty">
+        <div style="font-size:32px;color:#f59e0b;margin-bottom:8px;">🎟</div>
+        <div style="font-weight:700;color:var(--text);">እስካሁን ምንም ቲኬት አልገዙም</div>
+        <div style="font-size:12px;margin-top:4px;">Enter your phone number to check your tickets</div>
+      </div>
+    </section>
 
-    <!-- Registration Form -->
-    <div class="form-card" id="entryFormCard">
-      <div class="section-title" id="t_form_title">መመዝገቢያ ቅጽ</div>
+    <!-- ACCOUNT VIEW -->
+    <section class="view" id="view-account">
+      <div class="phone-banner" style="margin-top:10px;">
+        <div class="phone-icon">📞</div>
+        <div>
+          <div style="font-size:12px;color:#a7f3d0;">User Phone Number</div>
+          <div style="font-size:20px;font-weight:800;">0949492125</div>
+        </div>
+      </div>
+      <div class="acct-card">
+        <div class="acct-title">Payment Accounts</div>
+        <div class="acct-item">
+          <div><strong>Telebirr:</strong> 0949492125</div>
+          <button class="copy-btn" onclick="copyAcct('0949492125', this)">Copy</button>
+        </div>
+        <div class="acct-item">
+          <div><strong>CBE:</strong> 1000821038115</div>
+          <button class="copy-btn" onclick="copyAcct('1000821038115', this)">Copy</button>
+        </div>
+      </div>
+      <div style="text-align:center;color:var(--muted);font-size:12px;margin-top:24px;">
+        © 2026 Getachew Fikadu Jirata. All Rights Reserved. |<br>
+        Designed &amp; Developed by <span style="color:#f59e0b;font-weight:700;">Qaroo Soft</span>
+      </div>
+    </section>
+  </div>
 
+  <!-- Checkout Modal -->
+  <div class="modal-bg" id="checkoutModal" onclick="if(event.target===this)closeCheckout()">
+    <div class="modal-sheet">
+      <h3 id="modalTitle" style="font-size:16px;font-weight:800;margin-bottom:10px;"></h3>
       <div class="field">
-        <label id="t_lbl_raffle">የተመረጠ መኪና</label>
-        <select id="raffleSelect" onchange="onSelectChange()"></select>
+        <label>Phone Number</label>
+        <input id="inPhone" type="tel" value="0949492125" />
       </div>
-
       <div class="field">
-        <label id="t_lbl_phone">ስልክ ቁጥር</label>
-        <input type="tel" id="phoneInput" placeholder="09..." />
+        <label>Ticket Qty</label>
+        <input id="inQty" type="number" min="1" value="1" oninput="calcTotal()" />
       </div>
-
       <div class="field">
-        <label id="t_lbl_numbers">የቲኬት ቁጥር / ብዛት</label>
-        <input type="text" id="numbersInput" placeholder="1" value="1" oninput="updateAmount()" />
+        <label>Total Amount (ETB)</label>
+        <input id="inTotal" type="text" readonly />
       </div>
-
       <div class="field">
-        <label id="t_lbl_amount">መጠን (ETB)</label>
-        <input type="text" id="amountInput" readonly />
+        <label>Receipt / Transaction ID</label>
+        <input id="inReceipt" type="text" placeholder="TXN..." />
       </div>
-
-      <div class="field">
-        <label id="t_lbl_receipt">የክፍያ ማረጋገጫ ኮድ / Receipt</label>
-        <input type="text" id="receiptInput" placeholder="TXN..." />
-      </div>
-
-      <button class="submit-btn" id="submitBtn" onclick="submitEntry()">ላክ / መዝግብ</button>
-      <div class="status-msg" id="statusMsg"></div>
+      <button class="submit-btn" onclick="submitRaffle()">Submit Entry</button>
+      <div class="msg" id="modalMsg"></div>
     </div>
   </div>
 
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">🏠 <span>Home</span></button>
+    <button class="nav-btn" id="nav-tickets" onclick="switchTab('tickets')">🎟 <span>ቲኬቶች</span></button>
+    <button class="nav-btn" id="nav-account" onclick="switchTab('account')">👤 <span>መገለጫ</span></button>
+  </nav>
+
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxFPuxGDTTzTc_4lhl5TUVzza0xu7hvS3Gjy3Y_8Qe4Mepq59W_1Uovy7BcA7olL8hI/exec";
-
-    const RAFFLES = [
-      { id: "sino_casoni", name: "Sino Casoni 400", price: 9000, img: "assets/sinotruck.jpg" },
-      { id: "leopard_8", name: "Leopard 8", price: 8000, img: "assets/leopard8.jpg" },
-      { id: "leopard_7", name: "Leopard 7", price: 6000, img: "assets/leopard7.jpg" },
-      { id: "fsr_qetqet", name: "FSR Qetqet", price: 6000, img: "assets/fsr.jpg" },
-      { id: "byd_sealion", name: "BYD Sealion 06", price: 3500, img: "assets/sealion06.jpg" }
-    ];
-
-    const I18N = {
-      am: {
-        subtitle: "የመኪና ዕጣ መመዝገቢያ",
-        countdown: "ሳምንታዊ የዕጣ ቆጠራ (በየሳምንቱ ይታደሳል)",
-        days: "ቀን", hours: "ሰዓት", mins: "ደቂቃ", secs: "ሰከንድ",
-        payTitle: "የክፍያ አካውንቶች", copy: "ኮፒ", copied: "ተቀድቷል",
-        carsTitle: "የመኪና ዕጣዎች", select: "ይህን ምረጥ", selected: "ተመርጧል ✓",
-        formTitle: "መመዝገቢያ ቅጽ", lblRaffle: "የተመረጠ መኪና", lblPhone: "ስልክ ቁጥር",
-        lblNumbers: "የቲኬት ቁጥር (በኮማ ይለዩ ወይም ብዛት)", lblAmount: "መጠን (ETB)",
-        lblReceipt: "የክፍያ ማረጋገጫ ኮድ (Receipt)", submit: "ላክ / መዝግብ",
-        sending: "በመላክ ላይ...", ok: "ምዝገባዎ በተሳካ ሁኔታ ተልኳል!",
-        errFill: "እባክዎ ስልክ ቁጥር እና የክፍያ ማረጋገጫ ያስገቡ።",
-        errNet: "ስህተት ተፈጥሯል፣ እባክዎ ድጋሚ ይሞክሩ።"
-      },
-      om: {
-        subtitle: "Galmee Carraa Konkolaataa",
-        countdown: "Lakkoofsa Torbanii (Torban Torbaniin Haaromfama)",
-        days: "Guyyaa", hours: "Sa'aatii", mins: "Daqiiqaa", secs: "Sekondii",
-        payTitle: "Herrega Kaffaltii", copy: "Koppii", copied: "Koppii ta'e",
-        carsTitle: "Carraa Konkolaataa", select: "Kana Filadhu", selected: "Filatameera ✓",
-        formTitle: "Unka Galmee", lblRaffle: "Konkolaataa Filatame", lblPhone: "Lakkoofsa Bilbilaa",
-        lblNumbers: "Lakkoofsa Tiikeetii / Baay'ina", lblAmount: "Hanga (ETB)",
-        lblReceipt: "Koodii Kaffaltii (Receipt)", submit: "Ergi / Galmeessi",
-        sending: "Ergamaa jira...", ok: "Galmeen keessan milkaa'inaan ergameera!",
-        errFill: "Maaloo lakkoofsa bilbilaa fi koodii kaffaltii galchaa.",
-        errNet: "Dogoggorri uumameera, maaloo irra deebi'aa yaalaa."
-      },
-      en: {
-        subtitle: "Car Raffle Registration",
-        countdown: "Weekly Raffle Countdown (Resets Every Week)",
-        days: "Days", hours: "Hours", mins: "Mins", secs: "Secs",
-        payTitle: "Payment Accounts", copy: "Copy", copied: "Copied",
-        carsTitle: "Car Raffles", select: "Select Car", selected: "Selected ✓",
-        formTitle: "Entry Form", lblRaffle: "Selected Car", lblPhone: "Phone Number",
-        lblNumbers: "Ticket Numbers (comma-separated) or Qty", lblAmount: "Amount (ETB)",
-        lblReceipt: "Payment Receipt / Reference", submit: "Submit Entry",
-        sending: "Submitting...", ok: "Your entry has been submitted successfully!",
-        errFill: "Please enter your phone number and payment receipt.",
-        errNet: "Submission failed. Please try again."
-      }
-    };
-
-    let currentLang = localStorage.getItem("gf_lang") || null;
-    let selectedCarId = RAFFLES[0].id;
+    let unitPrice = 3500;
+    let selectedCar = "LEOPARD 8 2025 MODEL";
 
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
       window.Telegram.WebApp.expand();
     }
 
-    function selectInitialLang(lang) {
-      currentLang = lang;
-      localStorage.setItem("gf_lang", lang);
-      document.getElementById("langOverlay").classList.add("hidden");
-      setLang(lang);
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      document.getElementById("themeBtn").textContent = next === "dark" ? "☀️" : "🌙";
     }
 
-    function setLang(lang) {
-      currentLang = lang;
-      localStorage.setItem("gf_lang", lang);
-      const t = I18N[lang];
-      document.documentElement.lang = lang;
+    function changeLang(lang) {
+      const labels = {
+        am: { rem: "የቀረ ጊዜ", d: "ቀናት", h: "ሰዓት", m: "ደቂቃ", s: "ሰከንድ", sold: "የተሸጡ", full: "የተሞላ", left: "የቀሩ ቲኬቶች", buyers: "ተሳታፊዎች", buy: "ቲኬት ይግዙ" },
+        om: { rem: "Yeroo Hafe", d: "Guyyaa", h: "Sa'aatii", m: "Daqiiqaa", s: "Sekondii", sold: "Gurgurame", full: "Guutame", left: "Tikkeetii Hafe", buyers: "Hirmaattota", buy: "Tikkeetii Biti" },
+        en: { rem: "Time Left", d: "Days", h: "Hours", m: "Mins", s: "Secs", sold: "Sold", full: "Filled", left: "Tickets Left", buyers: "Participants", buy: "Buy Ticket" }
+      }[lang] || {};
 
-      ["am", "om", "en"].forEach(l => {
-        document.getElementById("btn_" + l).classList.toggle("active", l === lang);
-      });
-
-      document.getElementById("t_subtitle").textContent = t.subtitle;
-      document.getElementById("t_countdown_title").textContent = t.countdown;
-      document.getElementById("t_days").textContent = t.days;
-      document.getElementById("t_hours").textContent = t.hours;
-      document.getElementById("t_mins").textContent = t.mins;
-      document.getElementById("t_secs").textContent = t.secs;
-      document.getElementById("t_pay_title").textContent = t.payTitle;
-      document.getElementById("t_copy_1").textContent = t.copy;
-      document.getElementById("t_copy_2").textContent = t.copy;
-      document.getElementById("t_cars_title").textContent = t.carsTitle;
-      document.getElementById("t_form_title").textContent = t.formTitle;
-      document.getElementById("t_lbl_raffle").textContent = t.lblRaffle;
-      document.getElementById("t_lbl_phone").textContent = t.lblPhone;
-      document.getElementById("t_lbl_numbers").textContent = t.lblNumbers;
-      document.getElementById("t_lbl_amount").textContent = t.lblAmount;
-      document.getElementById("t_lbl_receipt").textContent = t.lblReceipt;
-      document.getElementById("submitBtn").textContent = t.submit;
-
-      renderCars();
-      updateAmount();
+      document.getElementById("t_rem").textContent = labels.rem;
+      ["u_d","u_h","u_m","u_s"].forEach((id, i) => document.getElementById(id).textContent = [labels.d,labels.h,labels.m,labels.s][i]);
+      ["t_sold","t_sold2","t_sold3"].forEach(id => document.getElementById(id).textContent = labels.sold);
+      ["t_full","t_full2","t_full3"].forEach(id => document.getElementById(id).textContent = labels.full);
+      ["t_left","t_left2","t_left3"].forEach(id => document.getElementById(id).textContent = labels.left);
+      document.getElementById("t_buyers").textContent = labels.buyers;
+      document.getElementById("t_buy_hero").textContent = labels.buy;
     }
 
-    function renderCars() {
-      const t = I18N[currentLang || "am"];
-      const container = document.getElementById("carsContainer");
-      const select = document.getElementById("raffleSelect");
-      container.innerHTML = "";
-      select.innerHTML = "";
-
-      RAFFLES.forEach(car => {
-        const isSel = car.id === selectedCarId;
-        const card = document.createElement("div");
-        card.className = "car-card" + (isSel ? " selected" : "");
-        card.innerHTML = `
-          <div class="car-img-wrap">
-            <img src="${car.img}" alt="${car.name}" loading="lazy" />
-            <div class="price-pill">${car.price.toLocaleString()} ETB</div>
-          </div>
-          <div class="car-body">
-            <div class="car-title">${car.name}</div>
-            <div class="car-meta">${car.price.toLocaleString()} ETB</div>
-            <button class="select-btn" onclick="chooseCar('${car.id}', true)">
-              ${isSel ? t.selected : t.select}
-            </button>
-          </div>
-        `;
-        container.appendChild(card);
-
-        const opt = document.createElement("option");
-        opt.value = car.id;
-        opt.textContent = `${car.name} — ${car.price.toLocaleString()} ETB`;
-        if (isSel) opt.selected = true;
-        select.appendChild(opt);
+    function switchTab(tab) {
+      ["home", "tickets", "account"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("active", t === tab);
+        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
       });
     }
 
-    function chooseCar(id, scroll) {
-      selectedCarId = id;
-      renderCars();
-      updateAmount();
-      if (scroll) {
-        document.getElementById("entryFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+    function openCheckout(name, price) {
+      selectedCar = name;
+      unitPrice = price;
+      document.getElementById("modalTitle").textContent = `${name} — ${price.toLocaleString()} Birr`;
+      document.getElementById("inQty").value = 1;
+      document.getElementById("inReceipt").value = "";
+      document.getElementById("modalMsg").textContent = "";
+      calcTotal();
+      document.getElementById("checkoutModal").classList.add("open");
     }
 
-    function onSelectChange() {
-      selectedCarId = document.getElementById("raffleSelect").value;
-      renderCars();
-      updateAmount();
+    function closeCheckout() {
+      document.getElementById("checkoutModal").classList.remove("open");
     }
 
-    function updateAmount() {
-      const car = RAFFLES.find(c => c.id === selectedCarId) || RAFFLES[0];
-      const raw = (document.getElementById("numbersInput").value || "").trim();
-      let qty = 1;
-      if (raw.includes(",")) {
-        qty = raw.split(",").filter(x => x.trim().length > 0).length || 1;
-      } else if (/^\d+$/.test(raw)) {
-        const n = parseInt(raw, 10);
-        qty = n > 0 && n <= 100 ? n : 1;
-      }
-      document.getElementById("amountInput").value = (car.price * qty).toLocaleString() + " ETB";
+    function calcTotal() {
+      const qty = Math.max(1, parseInt(document.getElementById("inQty").value || "1", 10));
+      document.getElementById("inTotal").value = (qty * unitPrice).toLocaleString() + " ETB";
     }
 
-    function copyText(text, btn) {
-      const t = I18N[currentLang || "am"];
-      navigator.clipboard.writeText(text).then(() => {
-        btn.textContent = t.copied;
-        setTimeout(() => (btn.textContent = t.copy), 1500);
-      });
+    function copyAcct(text, btn) {
+      navigator.clipboard?.writeText(text);
+      const prev = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(() => (btn.textContent = prev), 1400);
     }
 
-    // Weekly Auto-Resetting Countdown (resets every Sunday 23:59:59 local time)
-    function updateCountdown() {
-      const now = new Date();
-      const target = new Date(now);
-      const day = now.getDay(); // 0 = Sun
-      const daysUntilEndOfWeek = day === 0 ? 0 : 7 - day;
-      target.setDate(now.getDate() + daysUntilEndOfWeek);
-      target.setHours(23, 59, 59, 999);
-      if (target <= now) target.setDate(target.getDate() + 7);
-
-      const diff = Math.max(0, target - now);
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-
-      document.getElementById("cd_days").textContent = String(d).padStart(2, "0");
-      document.getElementById("cd_hours").textContent = String(h).padStart(2, "0");
-      document.getElementById("cd_mins").textContent = String(m).padStart(2, "0");
-      document.getElementById("cd_secs").textContent = String(s).padStart(2, "0");
-    }
-    setInterval(updateCountdown, 1000);
-    updateCountdown();
-
-    async function submitEntry() {
-      const t = I18N[currentLang || "am"];
-      const car = RAFFLES.find(c => c.id === selectedCarId) || RAFFLES[0];
-      const phone = document.getElementById("phoneInput").value.trim();
-      const numbers = document.getElementById("numbersInput").value.trim() || "1";
-      const amount = document.getElementById("amountInput").value.trim();
-      const receipt = document.getElementById("receiptInput").value.trim();
-      const msg = document.getElementById("statusMsg");
-      const btn = document.getElementById("submitBtn");
-
-      if (!phone || !receipt) {
-        msg.className = "status-msg err";
-        msg.textContent = t.errFill;
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = t.sending;
-      msg.className = "status-msg";
-
+    async function submitRaffle() {
+      const phone = document.getElementById("inPhone").value.trim();
+      const qty = document.getElementById("inQty").value.trim() || "1";
+      const total = document.getElementById("inTotal").value.trim();
+      const receipt = document.getElementById("inReceipt").value.trim();
+      const msg = document.getElementById("modalMsg");
+      if (!phone || !receipt) { msg.textContent = "Enter phone & receipt."; return; }
+      msg.textContent = "Submitting...";
       try {
         await fetch(APPS_SCRIPT_URL, {
           method: "POST",
@@ -491,28 +536,45 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             time: new Date().toISOString(),
-            raffle: car.name,
+            raffle: selectedCar,
             phone,
-            numbers,
-            ekub: amount,
+            numbers: qty,
+            ekub: total,
             receipt,
+            telebirr: "0949492125",
+            cbe: "1000821038115",
             status: "Pending"
           })
         });
-        msg.className = "status-msg ok";
-        msg.textContent = t.ok;
-        document.getElementById("receiptInput").value = "";
-      } catch (e) {
-        msg.className = "status-msg err";
-        msg.textContent = t.errNet;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = t.submit;
+        const pending = parseInt(document.getElementById("stPending").textContent, 10) + 1;
+        const totalSt = parseInt(document.getElementById("stTotal").textContent, 10) + 1;
+        document.getElementById("stPending").textContent = pending;
+        document.getElementById("stTotal").textContent = totalSt;
+        msg.textContent = "Submitted!";
+      } catch {
+        msg.textContent = "Error submitting.";
       }
     }
 
-    // Always show 3-language entry screen on launch, pre-selecting saved language
-    setLang(currentLang || "am");
+    function searchTickets() {
+      document.getElementById("ticketEmpty").style.display = "block";
+    }
+
+    function tickCountdown() {
+      const now = new Date();
+      const end = new Date(now);
+      const day = now.getDay();
+      end.setDate(now.getDate() + (day === 0 ? 0 : 7 - day));
+      end.setHours(23, 59, 59, 999);
+      const diff = Math.max(0, end - now);
+      const pad = n => String(n).padStart(2, "0");
+      document.getElementById("cd_d").textContent = pad(Math.floor(diff / 86400000));
+      document.getElementById("cd_h").textContent = pad(Math.floor((diff % 86400000) / 3600000));
+      document.getElementById("cd_m").textContent = pad(Math.floor((diff % 3600000) / 60000));
+      document.getElementById("cd_s").textContent = pad(Math.floor((diff % 60000) / 1000));
+    }
+    setInterval(tickCountdown, 1000);
+    tickCountdown();
   </script>
 </body>
 </html>
