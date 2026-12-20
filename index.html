@@ -276,6 +276,7 @@
   </footer>
 
   <script>
+    const SHEET_URL = "https://script.google.com/macros/s/AKfycbxFPuxGDTTzTc_4lhl5TUVzza0xu7hvS3Gjy3Y_8Qe4Mepq59W_1Uovy7BcA7olL8hI/exec";
     const tg = window.Telegram?.WebApp;
     tg?.ready();
     tg?.expand();
@@ -454,13 +455,22 @@
         phone: state.phone || document.getElementById("lookupPhone").value.trim() || "251900000000",
         numbers: state.numbers,
         ekub: document.getElementById("ekubInput").value.trim(),
+        receiptName: document.getElementById("receiptName").textContent.trim(),
         status: "pending"
       };
       state.orders.unshift(order);
       localStorage.setItem("gf_orders", JSON.stringify(state.orders));
+
+      fetch(SHEET_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify(order)
+      }).catch(() => {});
+
       modal.classList.remove("open");
       renderTickets();
-      tg?.showAlert ? tg.showAlert("Pending order saved. Check ቲኬቶች.") : alert("Pending order saved.");
+      tg?.showAlert ? tg.showAlert("Pending order saved & sent. Check ቲኬቶች.") : alert("Pending order saved & sent.");
     });
 
     document.getElementById("searchTicketsBtn").addEventListener("click", renderTickets);
