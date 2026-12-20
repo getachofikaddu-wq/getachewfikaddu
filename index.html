@@ -145,7 +145,7 @@
     </div>
     <div class="controls">
       <select id="langSelect" aria-label="Language">
-        <option value="am">Amharic</option>
+        <option value="am">አማርኛ</option>
         <option value="om">Afaan Oromo</option>
         <option value="en">English</option>
       </select>
@@ -155,8 +155,8 @@
 
   <section id="viewHome">
     <div class="phone-banner" id="phoneBanner">
-      <p id="phoneBannerText">ውድ ደንበኞቻችን፣ ለመቀጠል የስልክ ቁጥርዎን ያጋሩ::</p>
-      <button class="btn-gold" id="sharePhoneBtn" type="button">📱 ስልክ ቁጥር አጋራ</button>
+      <p id="phoneBannerText"></p>
+      <button class="btn-gold" id="sharePhoneBtn" type="button"></button>
     </div>
 
     <div id="raffleList"></div>
@@ -172,7 +172,7 @@
       <div class="countdown" id="detailCountdown"></div>
       <div class="row-between" style="margin-top:8px;">
         <div>
-          <div class="sub" id="priceLabel">የቲኬት ዋጋ</div>
+          <div class="sub" id="priceLabel"></div>
           <div style="font-size:22px;font-weight:900;color:var(--gold)" id="detailPrice"></div>
         </div>
         <div class="qty-box">
@@ -183,33 +183,31 @@
       </div>
       <div class="lottery-box">
         <div>
-          <strong id="lotteryTitle">የዕድል ቁጥሮችን ይምረጡ</strong>
+          <strong id="lotteryTitle"></strong>
           <div class="chips" id="pickedNumbers"></div>
         </div>
         <span class="chip" id="pickedCount">0</span>
       </div>
       <div class="action-grid">
-        <button class="btn-gold" id="quickPickBtn" type="button">⚡ ፈጣን ምርጫ</button>
-        <button class="btn-dark" id="openCheckoutBtn" type="button">Select</button>
+        <button class="btn-gold" id="quickPickBtn" type="button"></button>
+        <button class="btn-dark" id="openCheckoutBtn" type="button"></button>
       </div>
     </div>
   </section>
 
   <section id="viewTickets" class="hidden" style="padding:14px;">
-    <h2 class="title" id="ticketsHeading">ቲኬቶቼ</h2>
-    <p class="sub" id="ticketsSub">የዕጣ ግዢዎችዎን ይከታተሉ</p>
+    <h2 class="title" id="ticketsHeading"></h2>
+    <p class="sub" id="ticketsSub"></p>
     <div style="display:flex;gap:8px;margin-top:10px;">
       <input type="tel" id="lookupPhone" placeholder="2519..." />
       <button class="pill-btn" id="searchTicketsBtn" type="button">🔍 Search</button>
     </div>
     <div class="stats-grid">
-      <div class="stat"><b id="statActive">0</b><span>Active</span></div>
-      <div class="stat"><b id="statPending">0</b><span>Pending</span></div>
-      <div class="stat"><b id="statTotal">0</b><span>Total</span></div>
+      <div class="stat"><b id="statActive">0</b><span id="lblActive">Active</span></div>
+      <div class="stat"><b id="statPending">0</b><span id="lblPending">Pending</span></div>
+      <div class="stat"><b id="statTotal">0</b><span id="lblTotal">Total</span></div>
     </div>
-    <div id="ticketResults" class="card-body" style="text-align:center;color:var(--muted);">
-      እስካሁን ምንም ቲኬት አልገዙም
-    </div>
+    <div id="ticketResults" class="card-body" style="text-align:center;color:var(--muted);"></div>
   </section>
 
   <section id="viewProfile" class="hidden" style="padding:14px;">
@@ -217,7 +215,7 @@
       <div class="card-body" style="display:flex;align-items:center;gap:12px;">
         <div class="brand-badge" style="width:48px;height:48px;font-size:18px;">📞</div>
         <div>
-          <div class="sub">User Phone Number</div>
+          <div class="sub" id="profileLabel">User Phone Number</div>
           <div style="font-size:20px;font-weight:900;" id="profilePhone">Not shared yet</div>
         </div>
       </div>
@@ -228,14 +226,14 @@
     <div class="modal">
       <div class="row-between">
         <div>
-          <h3 style="margin:0;" id="checkoutTitle">ግዢውን ያጠናቅቁ</h3>
-          <div class="sub" id="checkoutMeta">ደረጃ 2 ከ 3</div>
+          <h3 style="margin:0;" id="checkoutTitle"></h3>
+          <div class="sub" id="checkoutMeta"></div>
         </div>
         <button class="icon-btn" id="closeCheckoutBtn" type="button">✕</button>
       </div>
       <div class="bar" style="margin:12px 0;"><i id="checkoutBar" style="width:66%;"></i></div>
 
-      <div class="sub" style="margin-bottom:6px;">የክፍያ ሂሳቦች (መምረጥ አስፈላጊ አይደለም)</div>
+      <div class="sub" style="margin-bottom:6px;" id="payHeading"></div>
       <div class="pay-card">
         <div><strong>Telebirr</strong><div class="sub">Getachew</div></div>
         <strong>09 49 49 21 25</strong>
@@ -247,28 +245,28 @@
 
       <label class="upload-box" for="receiptInput">
         <div style="font-size:24px;">⬆</div>
-        <div><strong>የክፍያ ማረጋገጫ ያስገቡ</strong></div>
-        <div class="sub">PNG ወይም JPG እስከ 10MB</div>
+        <div><strong id="uploadTitle"></strong></div>
+        <div class="sub" id="uploadSub"></div>
         <div id="receiptName" style="color:var(--gold);margin-top:6px;"></div>
       </label>
       <input type="file" id="receiptInput" accept="image/png,image/jpeg" class="hidden" />
 
       <div style="margin-top:10px;">
-        <label class="sub" for="ekubInput">የአኩብ ሂሳብ ቁጥር (አማራጭ)</label>
-        <input type="text" id="ekubInput" placeholder="e.g. EK-104" style="margin-top:6px;" />
+        <label class="sub" for="ekubInput" id="ekubLabel">መጠን</label>
+        <input type="text" id="ekubInput" placeholder="መጠን / Amount" style="margin-top:6px;" />
       </div>
 
       <div class="action-grid" style="margin-top:14px;">
-        <button class="btn-dark" id="backStepBtn" type="button">ተመለስ</button>
-        <button class="btn-gold" id="submitOrderBtn" type="button">ቀጥል &gt;</button>
+        <button class="btn-dark" id="backStepBtn" type="button"></button>
+        <button class="btn-gold" id="submitOrderBtn" type="button"></button>
       </div>
     </div>
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="Home" type="button">🏠 <span>Home</span></button>
-    <button class="nav-btn" data-tab="Tickets" type="button">🎟 <span>ቲኬቶች</span></button>
-    <button class="nav-btn" data-tab="Profile" type="button">👤 <span>መገለጫ</span></button>
+    <button class="nav-btn active" data-tab="Home" type="button">🏠 <span id="navHome">Home</span></button>
+    <button class="nav-btn" data-tab="Tickets" type="button">🎟 <span id="navTickets">ቲኬቶች</span></button>
+    <button class="nav-btn" data-tab="Profile" type="button">👤 <span id="navProfile">መገለጫ</span></button>
   </nav>
 
   <footer>
@@ -281,13 +279,74 @@
     tg?.ready();
     tg?.expand();
 
+    const I18N = {
+      am: {
+        phoneBanner: "ውድ ደንበኞቻችን፣ ለመቀጠል የስልክ ቁጥርዎን ያጋሩ::",
+        sharePhone: "📱 ስልክ ቁጥር አጋራ",
+        days: "ቀናት", hours: "ሰዓት", mins: "ደቂቃ", secs: "ሰከንድ",
+        sold: "የተሸጡ", filled: "የተሞላ", remaining: "የቀሩ ቲኬቶች", buyTicket: "ቲኬት ይግዙ",
+        priceLabel: "የቲኬት ዋጋ", lotteryTitle: "የዕድል ቁጥሮችን ይምረጡ",
+        quickPick: "⚡ ፈጣን ምርጫ", select: "Select",
+        ticketsHeading: "ቲኬቶቼ", ticketsSub: "የዕጣ ግዢዎችዎን ይከታተሉ",
+        emptyTickets: "እስካሁን ምንም ቲኬት አልገዙም",
+        profileLabel: "የተጠቃሚ ስልክ ቁጥር", notShared: "ገና አልተጋራም",
+        checkoutTitle: "ግዢውን ያጠናቅቁ", checkoutMeta: "ደረጃ 2 ከ 3",
+        payHeading: "የክፍያ ሂሳቦች (መምረጥ አስፈላጊ አይደለም)",
+        uploadTitle: "የክፍያ ማረጋገጫ ያስገቡ", uploadSub: "PNG ወይም JPG እስከ 10MB",
+        ekubLabel: "መጠን", back: "ተመለስ", next: "ቀጥል >",
+        navHome: "መነሻ", navTickets: "ቲኬቶች", navProfile: "መገለጫ",
+        promptPhone: "ስልክ ቁጥር ያስገቡ (2519...)", savedAlert: "ትዕዛዙ ተቀምጧልና ተልኳል። ቲኬቶች ውስጥ ይመልከቱ።"
+      },
+      om: {
+        phoneBanner: "Maamiltoota keenya kabajamoo, itti fufuuf lakkoofsa bilbila keessanii qoodaa.",
+        sharePhone: "📱 Lakkoofsa bilbila qoodi",
+        days: "Guyyaa", hours: "Sa'aatii", mins: "Daqiiqaa", secs: "Sekondii",
+        sold: "Gurgurame", filled: "Guutame", remaining: "Tikkeetii hafe", buyTicket: "Tikkeetii bitaa",
+        priceLabel: "Gatii tikkeetii", lotteryTitle: "Lakkoofsa carraa filadhaa",
+        quickPick: "⚡ Filannoo saffisaa", select: "Filadhu",
+        ticketsHeading: "Tikkeetii koo", ticketsSub: "Bittaa carraa keessanii hordofaa",
+        emptyTickets: "Ammaaf tikkeetii hin bitne",
+        profileLabel: "Lakkoofsa bilbila fayyadamaa", notShared: "Hin qoodamne",
+        checkoutTitle: "Bittaa xumuraa", checkoutMeta: "Sadarkaa 2 kan 3",
+        payHeading: "Herrega kaffaltii",
+        uploadTitle: "Ragaa kaffaltii galchaa", uploadSub: "PNG ykn JPG hanga 10MB",
+        ekubLabel: "Hanga", back: "Duubatti", next: "Itti fufi >",
+        navHome: "Mana", navTickets: "Tikkeetii", navProfile: "Eenyummaa",
+        promptPhone: "Lakkoofsa bilbila galchaa (2519...)", savedAlert: "Ajajni galmaa'eera. Tikkeetii keessatti ilaalaa."
+      },
+      en: {
+        phoneBanner: "Dear customers, please share your phone number to continue.",
+        sharePhone: "📱 Share Phone Number",
+        days: "Days", hours: "Hours", mins: "Mins", secs: "Secs",
+        sold: "Sold", filled: "Filled", remaining: "Tickets left", buyTicket: "Buy Ticket",
+        priceLabel: "Ticket Price", lotteryTitle: "Pick Your Lucky Numbers",
+        quickPick: "⚡ Quick Pick", select: "Select",
+        ticketsHeading: "My Tickets", ticketsSub: "Track your raffle purchases",
+        emptyTickets: "No tickets purchased yet",
+        profileLabel: "User Phone Number", notShared: "Not shared yet",
+        checkoutTitle: "Complete Purchase", checkoutMeta: "Step 2 of 3",
+        payHeading: "Payment Accounts",
+        uploadTitle: "Upload Payment Receipt", uploadSub: "PNG or JPG up to 10MB",
+        ekubLabel: "Amount", back: "Back", next: "Next >",
+        navHome: "Home", navTickets: "Tickets", navProfile: "Profile",
+        promptPhone: "Enter phone number (2519...)", savedAlert: "Pending order saved & sent. Check Tickets."
+      }
+    };
+
     const RAFFLES = [
-      { id: "leopard8", title: "LEOPARD 8 2025 MODEL", sub: "SILVER COLOR", price: 8000, sold: 600, total: 4500, endsInSec: 6*86400 + 3600 + 240, img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=900&q=80" },
-      { id: "sealion06", title: "SEALION 06", sub: "PREMIUM EV", price: 3500, sold: 3012, total: 4500, endsInSec: 86400 + 19*3600 + 49*60 + 20, img: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=900&q=80" }
+      { id: "leopard8", title: "LEOPARD 8 / 07", sub: "SUV MODEL", price: 8000, sold: 600, total: 4500, endsInSec: 6*86400 + 3600 + 240, img: "assets/leopard8.jpg" },
+      { id: "sealion06", title: "SEALION 06", sub: "PREMIUM EV", price: 3500, sold: 3012, total: 4500, endsInSec: 86400 + 19*3600 + 49*60 + 20, img: "assets/sealion06.jpg" },
+      { id: "sinotruck", title: "SINO TRUCK", sub: "NO LOGO", price: 12000, sold: 1450, total: 4500, endsInSec: 4*86400 + 7200, img: "assets/sinotruck.jpg" },
+      { id: "fsr", title: "FSR QETQET", sub: "GREEN & WHITE", price: 6500, sold: 2100, total: 4500, endsInSec: 2*86400 + 5400, img: "assets/fsr.jpg" }
     ];
 
+    const params = new URLSearchParams(location.search);
+    const startParam = tg?.initDataUnsafe?.start_param || "";
+    const langFromStart = startParam.startsWith("lang_") ? startParam.replace("lang_", "") : "";
+    const initialLang = params.get("lang") || langFromStart || localStorage.getItem("gf_lang") || "am";
+
     const state = {
-      lang: new URLSearchParams(location.search).get("lang") || "am",
+      lang: ["am", "om", "en"].includes(initialLang) ? initialLang : "am",
       phone: localStorage.getItem("gf_phone") || "",
       selectedId: RAFFLES[0].id,
       qty: 1,
@@ -296,7 +355,40 @@
     };
 
     const langSelect = document.getElementById("langSelect");
-    langSelect.value = ["am", "om", "en"].includes(state.lang) ? state.lang : "am";
+    langSelect.value = state.lang;
+
+    function t() { return I18N[state.lang] || I18N.am; }
+
+    function applyLanguage() {
+      const m = t();
+      document.documentElement.lang = state.lang;
+      document.getElementById("phoneBannerText").textContent = m.phoneBanner;
+      document.getElementById("sharePhoneBtn").textContent = m.sharePhone;
+      document.getElementById("priceLabel").textContent = m.priceLabel;
+      document.getElementById("lotteryTitle").textContent = m.lotteryTitle;
+      document.getElementById("quickPickBtn").textContent = m.quickPick;
+      document.getElementById("openCheckoutBtn").textContent = m.select;
+      document.getElementById("ticketsHeading").textContent = m.ticketsHeading;
+      document.getElementById("ticketsSub").textContent = m.ticketsSub;
+      document.getElementById("profileLabel").textContent = m.profileLabel;
+      document.getElementById("checkoutTitle").textContent = m.checkoutTitle;
+      document.getElementById("checkoutMeta").textContent = m.checkoutMeta;
+      document.getElementById("payHeading").textContent = m.payHeading;
+      document.getElementById("uploadTitle").textContent = m.uploadTitle;
+      document.getElementById("uploadSub").textContent = m.uploadSub;
+      document.getElementById("ekubLabel").textContent = m.ekubLabel;
+      document.getElementById("backStepBtn").textContent = m.back;
+      document.getElementById("submitOrderBtn").textContent = m.next;
+      document.getElementById("navHome").textContent = m.navHome;
+      document.getElementById("navTickets").textContent = m.navTickets;
+      document.getElementById("navProfile").textContent = m.navProfile;
+      renderPhone();
+      renderRaffles();
+      renderTickets();
+      if (!document.getElementById("detailPanel").classList.contains("hidden")) {
+        openDetail(state.selectedId, false);
+      }
+    }
 
     function fmtTime(sec) {
       const s = Math.max(0, sec);
@@ -309,35 +401,39 @@
     }
 
     function renderPhone() {
+      const m = t();
       const hasPhone = Boolean(state.phone);
       document.getElementById("phoneBanner").classList.toggle("hidden", hasPhone);
-      document.getElementById("profilePhone").textContent = hasPhone ? state.phone : "Not shared yet";
-      document.getElementById("lookupPhone").value = state.phone;
+      document.getElementById("profilePhone").textContent = hasPhone ? state.phone : m.notShared;
+      if (!document.getElementById("lookupPhone").value && state.phone) {
+        document.getElementById("lookupPhone").value = state.phone;
+      }
     }
 
     function renderRaffles() {
+      const m = t();
       const root = document.getElementById("raffleList");
       root.innerHTML = RAFFLES.map(r => {
         const pct = Math.round((r.sold / r.total) * 100);
-        const [d, h, m, s] = fmtTime(r.endsInSec);
+        const [d, h, mnt, s] = fmtTime(r.endsInSec);
         return `
           <article class="card">
-            <img src="${r.img}" alt="${r.title}" />
+            <img src="${r.img}" alt="${r.title}" onerror="this.style.display='none'" />
             <div class="card-body">
               <div class="rating">★★★★★ 5.0</div>
               <h3 class="title">${r.title}</h3>
               <div class="sub">${r.sub}</div>
               <div class="countdown">
-                <div class="cd-box"><div class="cd-num">${d}</div><div class="cd-lbl">ቀናት</div></div>
-                <div class="cd-box"><div class="cd-num">${h}</div><div class="cd-lbl">ሰዓት</div></div>
-                <div class="cd-box"><div class="cd-num">${m}</div><div class="cd-lbl">ደቂቃ</div></div>
-                <div class="cd-box"><div class="cd-num">${s}</div><div class="cd-lbl">ሰከንድ</div></div>
+                <div class="cd-box"><div class="cd-num">${d}</div><div class="cd-lbl">${m.days}</div></div>
+                <div class="cd-box"><div class="cd-num">${h}</div><div class="cd-lbl">${m.hours}</div></div>
+                <div class="cd-box"><div class="cd-num">${mnt}</div><div class="cd-lbl">${m.mins}</div></div>
+                <div class="cd-box"><div class="cd-num">${s}</div><div class="cd-lbl">${m.secs}</div></div>
               </div>
-              <div class="row-between"><span class="sub">${r.sold.toLocaleString()} የተሸጡ</span><span class="sub">${pct}% የተሞላ</span></div>
+              <div class="row-between"><span class="sub">${r.sold.toLocaleString()} ${m.sold}</span><span class="sub">${pct}% ${m.filled}</span></div>
               <div class="bar"><i style="width:${pct}%"></i></div>
               <div class="row-between" style="margin-top:8px;">
-                <span class="sub">${(r.total - r.sold).toLocaleString()} የቀሩ ቲኬቶች</span>
-                <button class="pill-btn" onclick="openDetail('${r.id}')">ቲኬት ይግዙ</button>
+                <span class="sub">${(r.total - r.sold).toLocaleString()} ${m.remaining}</span>
+                <button class="pill-btn" onclick="openDetail('${r.id}', true)">${m.buyTicket}</button>
               </div>
             </div>
           </article>
@@ -345,25 +441,25 @@
       }).join("");
     }
 
-    function openDetail(id) {
+    function openDetail(id, scroll = true) {
+      const m = t();
       state.selectedId = id;
-      state.qty = 1;
-      state.numbers = [];
-      const r = RAFFLES.find(x => x.id === id);
-      const [d, h, m, s] = fmtTime(r.endsInSec);
+      if (scroll) { state.qty = 1; state.numbers = []; }
+      const r = RAFFLES.find(x => x.id === id) || RAFFLES[0];
+      const [d, h, mnt, s] = fmtTime(r.endsInSec);
       document.getElementById("detailSub").textContent = r.sub;
       document.getElementById("detailTitle").textContent = r.title;
       document.getElementById("detailPrice").textContent = `${r.price.toLocaleString()} Birr`;
       document.getElementById("detailCountdown").innerHTML = `
-        <div class="cd-box"><div class="cd-num">${d}</div><div class="cd-lbl">ቀናት</div></div>
-        <div class="cd-box"><div class="cd-num">${h}</div><div class="cd-lbl">ሰዓት</div></div>
-        <div class="cd-box"><div class="cd-num">${m}</div><div class="cd-lbl">ደቂቃ</div></div>
-        <div class="cd-box"><div class="cd-num">${s}</div><div class="cd-lbl">ሰከንድ</div></div>
+        <div class="cd-box"><div class="cd-num">${d}</div><div class="cd-lbl">${m.days}</div></div>
+        <div class="cd-box"><div class="cd-num">${h}</div><div class="cd-lbl">${m.hours}</div></div>
+        <div class="cd-box"><div class="cd-num">${mnt}</div><div class="cd-lbl">${m.mins}</div></div>
+        <div class="cd-box"><div class="cd-num">${s}</div><div class="cd-lbl">${m.secs}</div></div>
       `;
       renderQty();
       const panel = document.getElementById("detailPanel");
       panel.classList.remove("hidden");
-      panel.scrollIntoView({ behavior: "smooth" });
+      if (scroll) panel.scrollIntoView({ behavior: "smooth" });
     }
 
     function renderQty() {
@@ -373,6 +469,7 @@
     }
 
     function renderTickets() {
+      const m = t();
       const q = document.getElementById("lookupPhone").value.trim();
       const list = q ? state.orders.filter(o => o.phone.includes(q)) : state.orders;
       document.getElementById("statActive").textContent = list.filter(o => o.status === "active").length;
@@ -380,7 +477,7 @@
       document.getElementById("statTotal").textContent = list.length;
       const box = document.getElementById("ticketResults");
       if (!list.length) {
-        box.innerHTML = "እስካሁን ምንም ቲኬት አልገዙም<br/><span class='sub'>Enter your phone number to check your tickets</span>";
+        box.innerHTML = `${m.emptyTickets}<br/><span class='sub'>${m.ticketsSub}</span>`;
         return;
       }
       box.innerHTML = list.map(o => `
@@ -391,6 +488,15 @@
       `).join("");
     }
 
+    langSelect.addEventListener("change", () => {
+      state.lang = langSelect.value;
+      localStorage.setItem("gf_lang", state.lang);
+      const url = new URL(location.href);
+      url.searchParams.set("lang", state.lang);
+      history.replaceState(null, "", url.toString());
+      applyLanguage();
+    });
+
     document.getElementById("sharePhoneBtn").addEventListener("click", () => {
       const savePhone = (num) => {
         state.phone = num;
@@ -400,11 +506,11 @@
       };
       if (tg?.requestContact) {
         tg.requestContact((ok, res) => {
-          const phone = res?.responseUnsafe?.contact?.phone_number || prompt("ስልክ ቁጥር ያስገቡ (2519...)");
+          const phone = res?.responseUnsafe?.contact?.phone_number || prompt(t().promptPhone);
           if (ok && phone) savePhone(phone.replace(/\D/g, ""));
         });
       } else {
-        const manual = prompt("ስልክ ቁጥር ያስገቡ (2519...)");
+        const manual = prompt(t().promptPhone);
         if (manual) savePhone(manual.replace(/\D/g, ""));
       }
     });
@@ -449,13 +555,14 @@
     });
 
     document.getElementById("submitOrderBtn").addEventListener("click", () => {
-      const r = RAFFLES.find(x => x.id === state.selectedId);
+      const r = RAFFLES.find(x => x.id === state.selectedId) || RAFFLES[0];
       const order = {
         raffle: r.title,
         phone: state.phone || document.getElementById("lookupPhone").value.trim() || "251900000000",
         numbers: state.numbers,
         ekub: document.getElementById("ekubInput").value.trim(),
         receiptName: document.getElementById("receiptName").textContent.trim(),
+        lang: state.lang,
         status: "pending"
       };
       state.orders.unshift(order);
@@ -470,7 +577,7 @@
 
       modal.classList.remove("open");
       renderTickets();
-      tg?.showAlert ? tg.showAlert("Pending order saved & sent. Check ቲኬቶች.") : alert("Pending order saved & sent.");
+      tg?.showAlert ? tg.showAlert(t().savedAlert) : alert(t().savedAlert);
     });
 
     document.getElementById("searchTicketsBtn").addEventListener("click", renderTickets);
@@ -491,9 +598,7 @@
       renderRaffles();
     }, 1000);
 
-    renderPhone();
-    renderRaffles();
-    renderTickets();
+    applyLanguage();
   </script>
 </body>
 </html>
