@@ -1,580 +1,510 @@
 <!DOCTYPE html>
-<html lang="am" data-theme="dark">
+<html lang="am">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Getachew Fikadu Jirata — Mini App</title>
+  <title>Getachew Fikadu Jirata - Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050706;
-      --surface: #0d1210;
-      --surface-2: #141c18;
-      --emerald-panel: linear-gradient(180deg, #1b4d38 0%, #0d2b1f 65%, #07140e 100%);
-      --text: #f9fafb;
-      --muted: #9ca3af;
-      --gold: #f59e0b;
-      --gold-bright: #fbbf24;
-      --green: #10b981;
-      --border: rgba(245, 158, 11, 0.25);
-      --nav-bg: #0b0d0c;
-      --timer-bg: #f3f4f6;
-      --timer-text: #f59e0b;
-    }
-
-    html[data-theme="light"] {
-      --bg: #f4f6f5;
+      --bg: #f6f7f9;
       --surface: #ffffff;
-      --surface-2: #eef2f0;
-      --emerald-panel: linear-gradient(180deg, #1f5c43 0%, #123828 65%, #0b2118 100%);
+      --surface-2: #f1f3f5;
+      --card-dark: #141619;
+      --card-green: #0d1f16;
       --text: #111827;
-      --muted: #4b5563;
-      --gold: #eab308;
-      --gold-bright: #f59e0b;
-      --green: #059669;
-      --border: rgba(17, 24, 39, 0.12);
-      --nav-bg: #ffffff;
-      --timer-bg: #ffffff;
-      --timer-text: #f59e0b;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --gold: #f5b301;
+      --gold-dark: #e09f00;
+      --green: #10b981;
+      --green-soft: #d1fae5;
+      --red: #ef4444;
+      --nav-bg: #111315;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 84px;
-      transition: background 0.2s, color 0.2s;
+    body.dark {
+      --bg: #0b0d0e;
+      --surface: #14171a;
+      --surface-2: #1f2428;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --border: #272b30;
     }
 
-    /* Top Header matching screenshot */
-    .topbar {
-      position: sticky; top: 0; z-index: 50;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 92px; transition: background .25s, color .25s; }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 40;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .trophy {
+    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); }
+    .brand-icon {
       width: 36px; height: 36px; border-radius: 10px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px;
+      background: linear-gradient(135deg, #f5b301, #f97316);
+      display: grid; place-items: center; font-size: 18px; color: #111;
     }
-    .brand-name { font-size: 13px; font-weight: 800; color: var(--gold-bright); line-height: 1.1; }
-    html[data-theme="light"] .brand-name { color: #d97706; }
-
-    .controls { display: flex; align-items: center; gap: 6px; }
+    .brand-text { font-weight: 800; font-size: 13px; line-height: 1.1; color: #e09f00; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
     .lang-select {
       background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 6px 10px; font-size: 12px; font-weight: 700; outline: none;
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 8px; font-size: 12px; font-weight: 600; outline: none;
     }
     .icon-btn {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: var(--surface-2); color: var(--gold-bright);
-      border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 15px; cursor: pointer; position: relative;
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); display: grid; place-items: center; cursor: pointer; position: relative;
+      font-size: 15px;
     }
     .notif-dot {
-      position: absolute; top: 6px; right: 7px;
-      width: 7px; height: 7px; border-radius: 50%; background: #ef4444;
+      position: absolute; top: 5px; right: 6px; width: 7px; height: 7px;
+      border-radius: 50%; background: var(--red); border: 1.5px solid var(--surface);
     }
 
-    .wrap { max-width: 480px; margin: 0 auto; padding: 12px; }
-
-    /* Hero Card (Leopard 8) */
-    .hero-card {
-      border-radius: 18px; overflow: hidden;
-      background: var(--emerald-panel);
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-    .hero-img-box { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #0b1410; }
-    .hero-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .stars {
-      position: absolute; top: 10px; right: 12px;
-      color: #facc15; font-size: 14px; letter-spacing: 1px;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.7);
-    }
-    .hero-body { padding: 16px; color: #fff; }
-    .hero-title { font-size: 20px; font-weight: 800; letter-spacing: 0.3px; }
-    .hero-sub { font-size: 12px; color: #a7f3d0; font-weight: 700; margin-top: 2px; margin-bottom: 12px; }
-
-    .countdown-label { font-size: 12px; color: #d1fae5; margin-bottom: 8px; }
-    .timer-row { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
-    .timer-cell {
-      flex: 1; background: var(--timer-bg); border-radius: 10px;
-      padding: 8px 4px; text-align: center;
-    }
-    .timer-num { font-size: 18px; font-weight: 800; color: var(--timer-text); line-height: 1.1; }
-    .timer-unit { font-size: 10px; color: #4b5563; margin-top: 2px; }
-    .colon { color: #fbbf24; font-weight: 800; }
-
-    .prog-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
-    .prog-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; margin-bottom: 6px; }
-    .prog-fill { height: 100%; border-radius: 999px; background: #10b981; }
-    .prog-rem { font-size: 11px; color: #cbd5e1; margin-bottom: 14px; }
-
-    .hero-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .buyers { font-size: 12px; color: #e5e7eb; }
-    .buyers strong { display: block; font-size: 16px; color: #fff; }
-    .buy-pill-btn {
-      background: linear-gradient(180deg, #fbbf24, #f59e0b);
-      color: #111827; border: none; border-radius: 14px;
-      padding: 12px 18px; font-size: 14px; font-weight: 800; cursor: pointer;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .badge-num {
-      width: 22px; height: 22px; border-radius: 50%;
-      background: #111827; color: #fbbf24;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 12px;
-    }
-
-    /* Compact Ekub Cards (Cars 2 & 3) */
-    .ekub-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px; overflow: hidden;
-      margin-bottom: 14px;
-    }
-    .ekub-img { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #111; }
-    .ekub-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .tag-left {
-      position: absolute; top: 10px; left: 10px;
-      background: rgba(0,0,0,0.65); color: #fbbf24;
-      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-    }
-    .tag-right {
-      position: absolute; top: 10px; right: 10px;
-      background: rgba(0,0,0,0.65); color: #fff;
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-    }
-    .ekub-body { padding: 14px; }
-    .ekub-title { font-size: 16px; font-weight: 800; }
-    .ekub-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-    .bar-gold { height: 100%; border-radius: 999px; background: #f59e0b; }
-    .ekub-foot {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-top: 10px; gap: 8px;
-    }
-    .ekub-price { font-size: 15px; font-weight: 800; color: var(--gold-bright); }
-    .ekub-btn {
-      background: #f59e0b; color: #111827; border: none;
-      border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
-    }
-
-    /* Payment Accounts Box */
-    .acct-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 14px;
-    }
-    .acct-title { font-size: 14px; font-weight: 800; color: var(--gold-bright); margin-bottom: 10px; }
-    .acct-item {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--surface-2); padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
-    }
-    .acct-item:last-child { margin-bottom: 0; }
-    .copy-btn {
-      background: #f59e0b; color: #111827; border: none;
-      border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-
-    /* Tickets & Account Views */
-    .view { display: none; }
+    /* Sections */
+    .view { display: none; padding: 14px; }
     .view.active { display: block; }
-    .search-row { display: flex; gap: 8px; margin: 12px 0 14px; }
-    .search-row input {
-      flex: 1; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid var(--border); background: #ffffff; color: #111827;
-      font-size: 15px; font-weight: 700; outline: none;
-    }
-    .search-btn {
-      background: #f59e0b; color: #111827; border: none;
-      border-radius: 12px; padding: 0 16px; font-weight: 800; cursor: pointer;
-    }
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
-    .stat-box { background: var(--surface-2); border-radius: 14px; padding: 14px 8px; text-align: center; }
-    .stat-num { font-size: 22px; font-weight: 800; }
-    .stat-num.g { color: #10b981; }
-    .stat-num.y { color: #f59e0b; }
-    .stat-lbl { font-size: 12px; color: var(--muted); }
-    .empty-state { text-align: center; padding: 28px 12px; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .section-title { font-size: 19px; font-weight: 800; }
+    .section-count { font-size: 13px; color: var(--text-muted); font-weight: 600; }
 
-    .phone-banner {
-      background: var(--emerald-panel); border-radius: 16px; padding: 16px;
-      display: flex; align-items: center; gap: 14px; color: #fff; margin-bottom: 14px;
+    /* Raffle Cards (Home) */
+    .raffle-card {
+      background: var(--card-dark); color: #fff;
+      border-radius: 18px; overflow: hidden; margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.18); cursor: pointer;
     }
-    .phone-icon {
-      width: 52px; height: 52px; border-radius: 14px; background: #f59e0b;
-      color: #111827; display: flex; align-items: center; justify-content: center; font-size: 24px;
+    .raffle-img-wrap { position: relative; height: 190px; background: #222; }
+    .raffle-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge-ending {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(20,22,25,.75); backdrop-filter: blur(4px);
+      color: #fbbf24; font-size: 11px; font-weight: 800;
+      padding: 4px 10px; border-radius: 99px; letter-spacing: .3px;
+    }
+    .badge-timer {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(255,255,255,.88); color: #b45309;
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px;
+    }
+    .raffle-body { padding: 14px; }
+    .raffle-title { font-size: 17px; font-weight: 800; margin-bottom: 2px; }
+    .raffle-sub { font-size: 12px; color: #9ca3af; margin-bottom: 12px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; font-weight: 600; }
+    .progress-meta .pct { color: #fbbf24; }
+    .progress-track { height: 7px; background: #2c3137; border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+    .progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #10b981, #f5b301); }
+    .remaining-txt { font-size: 11px; color: #9ca3af; margin-bottom: 12px; }
+    .raffle-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .meta-col { display: flex; flex-direction: column; }
+    .meta-lbl { font-size: 11px; color: #9ca3af; }
+    .meta-val-gold { font-size: 15px; font-weight: 800; color: #fbbf24; }
+    .meta-val { font-size: 15px; font-weight: 800; color: #fff; }
+    .btn-buy {
+      background: var(--gold); color: #111; border: none;
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer;
     }
 
-    /* Checkout Modal */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 120;
-      display: none; align-items: flex-end; justify-content: center;
+    /* Detail View */
+    .detail-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 12px; border-radius: 99px; font-size: 13px; font-weight: 700; margin-bottom: 10px; cursor: pointer;
     }
-    .modal-bg.open { display: flex; }
-    .modal-sheet {
-      width: 100%; max-width: 480px; background: var(--surface);
-      border-top-left-radius: 20px; border-top-right-radius: 20px;
-      padding: 18px; border-top: 1px solid var(--border);
+    .detail-hero { position: relative; border-radius: 18px; overflow: hidden; height: 220px; background: #111; margin-bottom: 12px; }
+    .detail-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rating-pill {
+      position: absolute; bottom: 10px; right: 10px;
+      background: rgba(255,255,255,.88); color: #111;
+      padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 800;
     }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    .field input {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    .color-tag { color: #10b981; font-size: 12px; font-weight: 800; letter-spacing: .5px; margin-bottom: 10px; }
+    .countdown-box {
+      background: var(--card-green); color: #fff; border-radius: 18px; padding: 14px; margin-bottom: 14px;
     }
-    .submit-btn {
-      width: 100%; padding: 13px; border: none; border-radius: 12px;
-      background: #f59e0b; color: #111827; font-size: 15px; font-weight: 800; cursor: pointer;
+    .countdown-lbl { font-size: 12px; color: #fde68a; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .cd-cell { background: #fff; color: #111; border-radius: 12px; padding: 10px 4px; text-align: center; }
+    .cd-num { font-size: 20px; font-weight: 900; color: #f59e0b; line-height: 1.1; }
+    .cd-unit { font-size: 11px; color: #6b7280; font-weight: 600; margin-top: 2px; }
+
+    .detail-price-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,.06);
     }
-    .msg { margin-top: 10px; font-size: 13px; text-align: center; color: #10b981; font-weight: 700; }
+    .dp-top { background: #141619; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+    .dp-body { padding: 14px; }
+    .dp-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .dp-price-lbl { font-size: 12px; color: var(--text-muted); }
+    .dp-price { font-size: 22px; font-weight: 900; color: #f59e0b; }
+    .qty-ctrl { display: flex; align-items: center; gap: 10px; }
+    .qty-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: var(--gold); color: #111; font-size: 20px; font-weight: 900; cursor: pointer;
+    }
+    .qty-val { font-size: 16px; font-weight: 800; min-width: 22px; text-align: center; }
+    .btn-pick-numbers {
+      width: 100%; background: rgba(245, 179, 1, 0.14); border: 1.5px solid #f5b301;
+      color: #b45309; padding: 13px; border-radius: 14px; font-size: 14px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; margin-bottom: 10px;
+    }
+    body.dark .btn-pick-numbers { color: #fde68a; }
+    .dp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-quick {
+      background: linear-gradient(135deg, #f5b301, #f59e0b); color: #111;
+      border: none; padding: 12px; border-radius: 14px; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+    .btn-select-outline {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 12px; border-radius: 14px; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+
+    /* Tickets Tab */
+    .search-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .search-input {
+      flex: 1; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 14px; outline: none;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 8px; text-align: center;
+    }
+    .stat-num { font-size: 22px; font-weight: 900; }
+    .stat-num.green { color: var(--green); }
+    .stat-num.gold { color: var(--gold); }
+    .stat-lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); font-size: 13px; }
+    .ticket-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Profile Tab */
+    .profile-card {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #064e3b;
+      border-radius: 18px; padding: 20px; display: flex; align-items: center; gap: 14px; margin-bottom: 24px;
+    }
+    .profile-icon {
+      width: 52px; height: 52px; border-radius: 14px; background: var(--gold);
+      display: grid; place-items: center; font-size: 24px; color: #111; flex-shrink: 0;
+    }
+    .footer-copy { text-align: center; font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-top: 40px; }
+    .footer-copy span { color: #e09f00; font-weight: 700; }
 
     /* Bottom Navigation */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
-      background: var(--nav-bg); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px 10px;
+      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 50;
+      background: var(--nav-bg); border-radius: 20px; padding: 6px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
     }
     .nav-btn {
-      background: transparent; border: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11px; font-weight: 700; cursor: pointer; padding: 6px; border-radius: 12px;
+      background: transparent; border: none; color: #d1d5db; padding: 10px 6px;
+      border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .nav-btn.active {
-      color: var(--gold-bright);
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+    .nav-btn.active { background: rgba(245, 179, 1, .16); color: #fbbf24; border: 1px solid rgba(245, 179, 1, .35); }
+    .nav-btn .ico { font-size: 17px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.78);
+      display: none; align-items: flex-end; justify-content: center;
     }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+      background: #121315; color: #fff; border-radius: 24px 24px 0 0;
+      border-top: 1px solid #2b2d30; padding: 18px 16px 24px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .modal-title { font-size: 18px; font-weight: 800; }
+    .modal-sub { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+    .close-x {
+      width: 34px; height: 34px; border-radius: 50%; background: #232528; color: #fff;
+      border: 1px solid #333; font-size: 16px; cursor: pointer;
+    }
+
+    /* Lucky Number Grid */
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: #d1d5db; margin-bottom: 12px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .dot.sel { background: #10b981; }
+    .dot.res { background: #78350f; border: 1px solid #f59e0b; }
+    .dot.sold { background: #450a0a; border: 1px solid #991b1b; }
+    .dot.avail { background: #1f2226; border: 1px solid #3f444a; }
+
+    .range-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .range-tab {
+      background: #1f2226; color: #d1d5db; border: 1px solid #333; border-radius: 99px;
+      padding: 5px 10px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .range-tab.active { background: var(--gold); color: #111; border-color: var(--gold); }
+
+    .num-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-height: 46vh; overflow-y: auto; padding-right: 4px; margin-bottom: 14px; }
+    .num-cell {
+      padding: 9px 2px; border-radius: 8px; font-size: 12px; font-weight: 700; text-align: center;
+      border: 1px solid #333; background: #1b1d20; color: #fff; cursor: pointer;
+    }
+    .num-cell.sold { background: #3b0d0d; border-color: #7f1d1d; color: #fca5a5; cursor: not-allowed; opacity: .75; }
+    .num-cell.reserved { background: #3b2a08; border-color: #b45309; color: #fcd34d; cursor: not-allowed; }
+    .num-cell.selected { background: #10b981; border-color: #34d399; color: #052e16; font-weight: 900; }
+
+    .btn-done-green {
+      width: 100%; background: #10b981; color: #fff; border: none;
+      padding: 14px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Checkout Steps */
+    .step-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .step-bar { height: 4px; border-radius: 99px; background: #2d3135; }
+    .step-bar.done { background: var(--gold); }
+    .summary-box {
+      background: #1a1c20; border: 1px solid #2b2f35; border-radius: 14px; padding: 14px; margin-bottom: 14px;
+    }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ticket-chip { background: rgba(245,179,1,.18); color: #fbbf24; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+    .field-lbl { font-size: 12px; color: #d1d5db; font-weight: 700; margin-bottom: 6px; display: block; }
+    .dark-input {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #30343a;
+      background: #191b1f; color: #fff; font-size: 14px; margin-bottom: 12px; outline: none;
+    }
+    .pay-card {
+      background: #1a1c20; border: 1px solid #2e3238; border-radius: 14px; padding: 12px;
+      margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .pay-card.active { border-color: var(--gold); background: rgba(245,179,1,.08); }
+    .copy-btn {
+      background: #272a30; color: #fbbf24; border: 1px solid #3c4048;
+      padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .upload-box {
+      border: 1.5px dashed #4b5563; border-radius: 14px; padding: 20px; text-align: center;
+      color: #d1d5db; cursor: pointer; margin-bottom: 12px; background: #17191c;
+    }
+    .warn-box {
+      background: rgba(180,83,9,.18); border: 1px solid #b45309; color: #fcd34d;
+      padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 12px;
+    }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 8px; }
+    .btn-dark { background: #26292e; color: #fff; border: 1px solid #3a3f46; padding: 13px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+    .btn-gold { background: var(--gold); color: #111; border: none; padding: 13px; border-radius: 12px; font-weight: 800; cursor: pointer; }
   </style>
 </head>
 <body>
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="trophy">🏆</div>
-      <div class="brand-name">Getachew<br>Fikadu</div>
+  <!-- Header -->
+  <header class="header">
+    <div class="brand" onclick="switchTab('home')">
+      <div class="brand-icon">🏆</div>
+      <div class="brand-text">Getachew<br/>Fikadu</div>
     </div>
-    <div class="controls">
-      <select class="lang-select" id="langSelect" onchange="changeLang(this.value)">
-        <option value="am">🌐 Amharic</option>
-        <option value="om">🌐 Afaan Oromoo</option>
-        <option value="en">🌐 English</option>
+    <div class="header-actions">
+      <select class="lang-select" id="langSelect" onchange="setLanguage(this.value)">
+        <option value="am">Amharic</option>
+        <option value="en">English</option>
+        <option value="om">Afaan Oromoo</option>
       </select>
-      <button class="icon-btn" onclick="switchTab('tickets')" title="Notifications">
+      <button class="icon-btn" onclick="alert(t('noNotif'))" title="Notifications">
         🔔<span class="notif-dot"></span>
       </button>
-      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Light / Dark Mode">☀️</button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Night Mode">🌙</button>
     </div>
   </header>
 
-  <div class="wrap">
-    <!-- HOME VIEW (3 Cars only) -->
-    <section class="view active" id="view-home">
-      <!-- 1. LEOPARD 8 2025 MODEL -->
-      <article class="hero-card">
-        <div class="hero-img-box">
-          <img src="assets/leopard8.jpg" onerror="this.src='https://raw.githubusercontent.com/getachofikaddu-wq/getachewfikaddu/main/assets/leopard8.jpg'" alt="LEOPARD 8 2025 MODEL" />
-          <div class="stars">★★★★★</div>
-        </div>
-        <div class="hero-body">
-          <div class="hero-title">LEOPARD 8 2025 MODEL</div>
-          <div class="hero-sub">SILVER COLOR</div>
-          <div class="countdown-label" id="t_rem">የቀረ ጊዜ</div>
-          <div class="timer-row">
-            <div class="timer-cell"><div class="timer-num" id="cd_d">05</div><div class="timer-unit" id="u_d">ቀናት</div></div>
-            <span class="colon">:</span>
-            <div class="timer-cell"><div class="timer-num" id="cd_h">04</div><div class="timer-unit" id="u_h">ሰዓት</div></div>
-            <span class="colon">:</span>
-            <div class="timer-cell"><div class="timer-num" id="cd_m">24</div><div class="timer-unit" id="u_m">ደቂቃ</div></div>
-            <span class="colon">:</span>
-            <div class="timer-cell"><div class="timer-num" id="cd_s">01</div><div class="timer-unit" id="u_s">ሰከንድ</div></div>
-          </div>
-          <div class="prog-meta">
-            <span>1,276 <span id="t_sold">የተሸጡ</span></span>
-            <span>28% <span id="t_full">የተሞላ</span></span>
-          </div>
-          <div class="prog-track"><div class="prog-fill" style="width: 28%;"></div></div>
-          <div class="prog-rem">3,224 <span id="t_left">የቀሩ ቲኬቶች</span></div>
-          <div class="hero-footer">
-            <div class="buyers"><span id="t_buyers">ተሳታፊዎች</span><strong>1,276</strong></div>
-            <button class="buy-pill-btn" onclick="openCheckout('LEOPARD 8 2025 MODEL', 3500)">
-              <span class="badge-num">4</span> <span id="t_buy_hero">ቲኬት ይግዙ</span>
-            </button>
-          </div>
-        </div>
-      </article>
+  <!-- HOME VIEW -->
+  <main id="view-home" class="view active">
+    <div class="section-head">
+      <div class="section-title" data-i18n="activeRaffles">በመካሄድ ላይ ያሉ ዕጣዎች</div>
+      <div class="section-count">3 <span data-i18n="availableCount">ያሉ</span></div>
+    </div>
+    <div id="raffleList"></div>
+  </main>
 
-      <!-- 2. 18 Gech Mekina Ekub (3,500 Birr) -->
-      <article class="ekub-card">
-        <div class="ekub-img">
-          <img src="assets/sealion06.jpg" onerror="this.src='https://raw.githubusercontent.com/getachofikaddu-wq/getachewfikaddu/main/assets/sealion06.jpg'" alt="18 Gech Mekina Ekub" />
-          <span class="tag-left">ENDING SOON</span>
-          <span class="tag-right">⏱ 23:10:49</span>
-        </div>
-        <div class="ekub-body">
-          <div class="ekub-title">18 Gech Mekina Ekub</div>
-          <div class="ekub-sub">Premium Raffle</div>
-          <div class="prog-meta">
-            <span>3,602 <span id="t_sold2">የተሸጡ</span></span>
-            <span>80% <span id="t_full2">የተሞላ</span></span>
-          </div>
-          <div class="prog-track"><div class="bar-gold" style="width: 80%;"></div></div>
-          <div class="prog-rem">898 <span id="t_left2">የቀሩ ቲኬቶች</span></div>
-          <div class="ekub-foot">
-            <div class="ekub-price">3,500 Birr</div>
-            <button class="ekub-btn" onclick="openCheckout('18 Gech Mekina Ekub', 3500)">ቲኬት ይግዙ &gt;</button>
-          </div>
-        </div>
-      </article>
+  <!-- DETAIL VIEW -->
+  <main id="view-detail" class="view">
+    <button class="detail-back" onclick="switchTab('home')">← <span data-i18n="back">ተመለስ</span></button>
+    <div class="detail-hero">
+      <img id="detailImg" src="" alt="" />
+      <div class="rating-pill">⭐⭐⭐⭐⭐ 5.0</div>
+    </div>
+    <div class="color-tag" id="detailColor">SILVER COLOR</div>
 
-      <!-- 3. 17 Gech Mekina Ekub (4,000 Birr) -->
-      <article class="ekub-card">
-        <div class="ekub-img">
-          <img src="assets/sinotruck.jpg" onerror="this.src='https://raw.githubusercontent.com/getachofikaddu-wq/getachewfikaddu/main/assets/sinotruck.jpg'" alt="17 Gech Mekina Ekub" />
-          <span class="tag-left">ENDING SOON</span>
-          <span class="tag-right">⏱ 2d 02:49:18</span>
-        </div>
-        <div class="ekub-body">
-          <div class="ekub-title">17 Gech Mekina Ekub</div>
-          <div class="ekub-sub">2017 MODEL</div>
-          <div class="prog-meta">
-            <span>2,655 <span id="t_sold3">የተሸጡ</span></span>
-            <span>59% <span id="t_full3">የተሞላ</span></span>
+    <div class="countdown-box">
+      <div class="countdown-lbl">🔥 <span data-i18n="timeLeft">የቀረ ጊዜ</span></div>
+      <div class="countdown-grid">
+        <div class="cd-cell"><div class="cd-num" id="cdDays">04</div><div class="cd-unit" data-i18n="days">ቀናት</div></div>
+        <div class="cd-cell"><div class="cd-num" id="cdHours">08</div><div class="cd-unit" data-i18n="hours">ሰዓት</div></div>
+        <div class="cd-cell"><div class="cd-num" id="cdMins">32</div><div class="cd-unit" data-i18n="mins">ደቂቃ</div></div>
+        <div class="cd-cell"><div class="cd-num" id="cdSecs">47</div><div class="cd-unit" data-i18n="secs">ሰከንድ</div></div>
+      </div>
+    </div>
+
+    <div class="detail-price-card">
+      <div class="dp-top">
+        <span id="dpSold">1,657 የተሸጡ</span>
+        <span id="dpPct" style="color:#34d399;">37% የተሞላ</span>
+      </div>
+      <div class="dp-body">
+        <div class="dp-row">
+          <div>
+            <div class="dp-price-lbl" data-i18n="ticketPrice">የቲኬት ዋጋ</div>
+            <div class="dp-price" id="dpPrice">8,000 Birr</div>
           </div>
-          <div class="prog-track"><div class="bar-gold" style="width: 59%;"></div></div>
-          <div class="prog-rem">1,845 <span id="t_left3">የቀሩ ቲኬቶች</span></div>
-          <div class="ekub-foot">
-            <div class="ekub-price">4,000 Birr</div>
-            <button class="ekub-btn" onclick="openCheckout('17 Gech Mekina Ekub', 4000)">ቲኬት ይግዙ &gt;</button>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <div class="qty-val" id="qtyVal">1</div>
+            <button class="qty-btn" onclick="changeQty(1)">+</button>
           </div>
         </div>
-      </article>
+        <button class="btn-pick-numbers" onclick="openNumberModal()">
+          🎱 <span data-i18n="pickNumbers">የዕድል ቁጥሮችን ይምረጡ</span> (<span id="pickedCountLbl">0</span>/<span id="qtyNeedLbl">1</span>)
+        </button>
+        <div class="dp-actions">
+          <button class="btn-quick" onclick="quickPick()">⚡ <span data-i18n="quickPick">ፈጣን ምርጫ</span></button>
+          <button class="btn-select-outline" onclick="openCheckout(1)" data-i18n="continue">ቀጥል</button>
+        </div>
+      </div>
+    </div>
+  </main>
 
-      <!-- Payment Accounts -->
-      <div class="acct-card">
-        <div class="acct-title">Payment Accounts</div>
-        <div class="acct-item">
-          <div><strong>Telebirr:</strong> 0949492125</div>
-          <button class="copy-btn" onclick="copyAcct('0949492125', this)">Copy</button>
-        </div>
-        <div class="acct-item">
-          <div><strong>CBE:</strong> 1000821038115</div>
-          <button class="copy-btn" onclick="copyAcct('1000821038115', this)">Copy</button>
-        </div>
-      </div>
-    </section>
+  <!-- TICKETS VIEW -->
+  <main id="view-tickets" class="view">
+    <h2 style="font-size:22px;font-weight:900;margin-bottom:4px;" data-i18n="myTickets">ቲኬቶቼ</h2>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;" data-i18n="trackTickets">የዕጣ ግዢዎችዎን ይከታተሉ</p>
+    <div class="search-row">
+      <input id="ticketSearchInput" class="search-input" type="tel" value="251935273112" />
+      <button class="btn-buy" onclick="searchTickets()" data-i18n="search">ፈልግ</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num green" id="statActive">0</div><div class="stat-lbl" data-i18n="active">Active</div></div>
+      <div class="stat-card"><div class="stat-num gold" id="statPending">0</div><div class="stat-lbl" data-i18n="pending">Pending</div></div>
+      <div class="stat-card"><div class="stat-num gold" id="statTotal">0</div><div class="stat-lbl" data-i18n="total">Total</div></div>
+    </div>
+    <div id="ticketsResults" class="empty-state" data-i18n="enterPhoneToCheck">Enter your phone number to check your tickets</div>
+  </main>
 
-    <!-- TICKETS VIEW -->
-    <section class="view" id="view-tickets">
-      <h2 style="font-size:24px;font-weight:800;margin-top:8px;">ቲኬቶቼ</h2>
-      <p style="color:var(--muted);font-size:13px;margin-top:4px;">የዕጣ ግዢዎችዎን ይከታተሉ</p>
-      <div class="search-row">
-        <input id="ticketPhone" type="tel" value="0949492125" placeholder="0949492125" />
-        <button class="search-btn" onclick="searchTickets()">🔍 Search</button>
+  <!-- PROFILE VIEW -->
+  <main id="view-profile" class="view">
+    <div class="profile-card">
+      <div class="profile-icon">📞</div>
+      <div>
+        <div style="font-size:12px;font-weight:700;opacity:.8;" data-i18n="userPhone">User Phone Number</div>
+        <div style="font-size:20px;font-weight:900;" id="profilePhone">251935273112</div>
       </div>
-      <div class="stats-grid">
-        <div class="stat-box"><div class="stat-num g" id="stActive">0</div><div class="stat-lbl">Active</div></div>
-        <div class="stat-box"><div class="stat-num y" id="stPending">0</div><div class="stat-lbl">Pending</div></div>
-        <div class="stat-box"><div class="stat-num" id="stTotal">0</div><div class="stat-lbl">Total</div></div>
-      </div>
-      <div class="empty-state" id="ticketEmpty">
-        <div style="font-size:32px;color:#f59e0b;margin-bottom:8px;">🎟</div>
-        <div style="font-weight:700;color:var(--text);">እስካሁን ምንም ቲኬት አልገዙም</div>
-        <div style="font-size:12px;margin-top:4px;">Enter your phone number to check your tickets</div>
-      </div>
-    </section>
+    </div>
+    <div class="footer-copy">
+      © 2026 Getachew Fikadu Jirata. All Rights Reserved. |<br/>
+      Designed &amp; Developed by <span>Qaroo Soft</span>
+    </div>
+  </main>
 
-    <!-- ACCOUNT VIEW -->
-    <section class="view" id="view-account">
-      <div class="phone-banner" style="margin-top:10px;">
-        <div class="phone-icon">📞</div>
-        <div>
-          <div style="font-size:12px;color:#a7f3d0;">User Phone Number</div>
-          <div style="font-size:20px;font-weight:800;">0949492125</div>
-        </div>
-      </div>
-      <div class="acct-card">
-        <div class="acct-title">Payment Accounts</div>
-        <div class="acct-item">
-          <div><strong>Telebirr:</strong> 0949492125</div>
-          <button class="copy-btn" onclick="copyAcct('0949492125', this)">Copy</button>
-        </div>
-        <div class="acct-item">
-          <div><strong>CBE:</strong> 1000821038115</div>
-          <button class="copy-btn" onclick="copyAcct('1000821038115', this)">Copy</button>
-        </div>
-      </div>
-      <div style="text-align:center;color:var(--muted);font-size:12px;margin-top:24px;">
-        © 2026 Getachew Fikadu Jirata. All Rights Reserved. |<br>
-        Designed &amp; Developed by <span style="color:#f59e0b;font-weight:700;">Qaroo Soft</span>
-      </div>
-    </section>
-  </div>
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span><span data-i18n="home">Home</span></button>
+    <button class="nav-btn" id="nav-tickets" onclick="switchTab('tickets')"><span class="ico">🎟️</span><span data-i18n="tickets">ቲኬቶች</span></button>
+    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span class="ico">👤</span><span data-i18n="profile">መገለጫ</span></button>
+  </nav>
 
-  <!-- Checkout Modal -->
-  <div class="modal-bg" id="checkoutModal" onclick="if(event.target===this)closeCheckout()">
+  <!-- LUCKY NUMBER PICKER MODAL -->
+  <div class="modal-backdrop" id="numberModal">
     <div class="modal-sheet">
-      <h3 id="modalTitle" style="font-size:16px;font-weight:800;margin-bottom:10px;"></h3>
-      <div class="field">
-        <label>Phone Number</label>
-        <input id="inPhone" type="tel" value="0949492125" />
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" data-i18n="chooseNumbers">ቁጥሮችን ይምረጡ</div>
+          <div class="modal-sub" id="numModalSub">1 ቁጥር ይምረጡ (0/1 ተመርጧል)</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="close-x" style="color:#fbbf24;border-color:#b45309;" onclick="quickPick(true)" title="Shuffle">🔀</button>
+          <button class="close-x" onclick="closeModal('numberModal')">✕</button>
+        </div>
       </div>
-      <div class="field">
-        <label>Ticket Qty</label>
-        <input id="inQty" type="number" min="1" value="1" oninput="calcTotal()" />
+      <div class="legend">
+        <span><i class="dot sel"></i><b data-i18n="selected">ተመርጧል</b></span>
+        <span><i class="dot res"></i><b data-i18n="reserved">ተይዟል</b></span>
+        <span><i class="dot sold"></i><b data-i18n="sold">ተሸጧል</b></span>
+        <span><i class="dot avail"></i><b data-i18n="available">ይገኛል</b></span>
       </div>
-      <div class="field">
-        <label>Total Amount (ETB)</label>
-        <input id="inTotal" type="text" readonly />
-      </div>
-      <div class="field">
-        <label>Receipt / Transaction ID</label>
-        <input id="inReceipt" type="text" placeholder="TXN..." />
-      </div>
-      <button class="submit-btn" onclick="submitRaffle()">Submit Entry</button>
-      <div class="msg" id="modalMsg"></div>
+      <div class="range-tabs" id="rangeTabs"></div>
+      <div class="num-grid" id="numGrid"></div>
+      <button class="btn-done-green" onclick="closeModal('numberModal')" data-i18n="done">ጨርስ</button>
     </div>
   </div>
 
-  <!-- Bottom Nav -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">🏠 <span>Home</span></button>
-    <button class="nav-btn" id="nav-tickets" onclick="switchTab('tickets')">🎟 <span>ቲኬቶች</span></button>
-    <button class="nav-btn" id="nav-account" onclick="switchTab('account')">👤 <span>መገለጫ</span></button>
-  </nav>
+  <!-- CHECKOUT MODAL (Steps 1-3) -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" data-i18n="completePurchase">ግዢዎን ያጠናቅቁ</div>
+          <div class="modal-sub" id="stepSub">ደረጃ 1 ከ 3</div>
+        </div>
+        <button class="close-x" onclick="closeModal('checkoutModal')">✕</button>
+      </div>
+      <div class="step-bars">
+        <div class="step-bar done" id="bar1"></div>
+        <div class="step-bar" id="bar2"></div>
+        <div class="step-bar" id="bar3"></div>
+      </div>
 
-  <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxFPuxGDTTzTc_4lhl5TUVzza0xu7hvS3Gjy3Y_8Qe4Mepq59W_1Uovy7BcA7olL8hI/exec";
-    let unitPrice = 3500;
-    let selectedCar = "LEOPARD 8 2025 MODEL";
+      <!-- Step 1 -->
+      <div id="checkoutStep1">
+        <div class="summary-box">
+          <div style="font-weight:800;font-size:15px;" id="coTitle">19 Gech Mekina Ekub</div>
+          <div style="font-size:12px;color:#9ca3af;margin-top:2px;" id="coCalc">1 × 8,000 Birr</div>
+          <div style="font-size:20px;font-weight:900;color:#fbbf24;margin-top:6px;" id="coTotal">8,000 Birr</div>
+          <div class="chip-wrap" id="coChips"></div>
+        </div>
+        <label class="field-lbl" data-i18n="fullName">ሙሉ ስም</label>
+        <input id="buyerName" class="dark-input" type="text" placeholder="ሙሉ ስምዎን ያስገቡ" />
+        <label class="field-lbl" data-i18n="phoneNumber">ስልክ ቁጥር</label>
+        <input id="buyerPhone" class="dark-input" type="tel" value="251935273112" />
+        <div id="step1Warn" class="warn-box" style="display:none;" data-i18n="fillAll">እባክዎ ሁሉንም መስኮች ይሙሉ</div>
+        <button class="btn-gold" style="width:100%;" onclick="goStep2()"><span data-i18n="continue">ቀጥል</span> ›</button>
+      </div>
 
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
-    }
+      <!-- Step 2 -->
+      <div id="checkoutStep2" style="display:none;">
+        <div class="pay-card active" onclick="selectPayMethod('CBE', this)">
+          <div>
+            <div style="font-weight:800;font-size:13px;">Commercial Bank of Ethiopia</div>
+            <div style="font-size:12px;color:#9ca3af;" id="cbeName">Getachew Fikadu Jirata</div>
+            <div style="font-size:15px;font-weight:900;color:#fbbf24;margin-top:2px;" id="cbeNum">1000528139489</div>
+          </div>
+          <button type="button" class="copy-btn" onclick="copyText('1000528139489', event)">Copy</button>
+        </div>
 
-    function toggleTheme() {
-      const html = document.documentElement;
-      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      html.setAttribute("data-theme", next);
-      document.getElementById("themeBtn").textContent = next === "dark" ? "☀️" : "🌙";
-    }
+        <div class="pay-card" onclick="selectPayMethod('Telebirr', this)">
+          <div>
+            <div style="font-weight:800;font-size:13px;">Telebirr</div>
+            <div style="font-size:12px;color:#9ca3af;" id="teleName">Getachew</div>
+            <div style="font-size:15px;font-weight:900;color:#34d399;margin-top:2px;" id="teleNum">0949492125</div>
+          </div>
+          <button type="button" class="copy-btn" onclick="copyText('0949492125', event)">Copy</button>
+        </div>
 
-    function changeLang(lang) {
-      const labels = {
-        am: { rem: "የቀረ ጊዜ", d: "ቀናት", h: "ሰዓት", m: "ደቂቃ", s: "ሰከንድ", sold: "የተሸጡ", full: "የተሞላ", left: "የቀሩ ቲኬቶች", buyers: "ተሳታፊዎች", buy: "ቲኬት ይግዙ" },
-        om: { rem: "Yeroo Hafe", d: "Guyyaa", h: "Sa'aatii", m: "Daqiiqaa", s: "Sekondii", sold: "Gurgurame", full: "Guutame", left: "Tikkeetii Hafe", buyers: "Hirmaattota", buy: "Tikkeetii Biti" },
-        en: { rem: "Time Left", d: "Days", h: "Hours", m: "Mins", s: "Secs", sold: "Sold", full: "Filled", left: "Tickets Left", buyers: "Participants", buy: "Buy Ticket" }
-      }[lang] || {};
+        <label class="field-lbl" data-i18n="paymentProof">የክፍያ ማረጋገጫ</label>
+        <label class="upload-box" style="display:block;">
+          <input type="file" id="receiptFile" accept="image/*" style="display:none;" onchange="previewReceipt(this)" />
+          <div id="uploadTxt">⬆️ <span data-i18n="uploadProof">የክፍያ ማረጋገጫ ያስገቡ</span><br/><small style="color:#9ca3af;">PNG ወይም JPG እስከ 10MB</small></div>
+        </label>
 
-      document.getElementById("t_rem").textContent = labels.rem;
-      ["u_d","u_h","u_m","u_s"].forEach((id, i) => document.getElementById(id).textContent = [labels.d,labels.h,labels.m,labels.s][i]);
-      ["t_sold","t_sold2","t_sold3"].forEach(id => document.getElementById(id).textContent = labels.sold);
-      ["t_full","t_full2","t_full3"].forEach(id => document.getElementById(id).textContent = labels.full);
-      ["t_left","t_left2","t_left3"].forEach(id => document.getElementById(id).textContent = labels.left);
-      document.getElementById("t_buyers").textContent = labels.buyers;
-      document.getElementById("t_buy_hero").textContent = labels.buy;
-    }
+        <label class="field-lbl" data-i18n="senderAccount">የላኩበት ሂሳብ ቁጥር (አማራጭ)</label>
+        <input id="senderAccount" class="dark-input" type="text" placeholder="ገንዘብ የላኩበት ሂሳብ" />
 
-    function switchTab(tab) {
-      ["home", "tickets", "account"].forEach(t => {
-        document.getElementById("view-" + t).classList.toggle("active", t === tab);
-        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
-      });
-    }
+        <div class="warn-box">⚠️ <span data-i18n="proofNote">ገንዘቡን ከላኩ በኋላ የክፍያ ማረጋገጫውን ያስገቡ።</span></div>
+        <div class="modal-actions">
+          <button class="btn-dark" onclick="openCheckout(1)" data-i18n="back">ተመለስ</button>
+          <button class="btn-gold" onclick="submitOrder()" id="submitBtn"><span data-i18n="continue">ቀጥል</span> ›</button>
+        </div>
+      </div>
 
-    function openCheckout(name, price) {
-      selectedCar = name;
-      unitPrice = price;
-      document.getElementById("modalTitle").textContent = `${name} — ${price.toLocaleString()} Birr`;
-      document.getElementById("inQty").value = 1;
-      document.getElementById("inReceipt").value = "";
-      document.getElementById("modalMsg").textContent = "";
-      calcTotal();
-      document.getElementById("checkoutModal").classList.add("open");
-    }
-
-    function closeCheckout() {
-      document.getElementById("checkoutModal").classList.remove("open");
-    }
-
-    function calcTotal() {
-      const qty = Math.max(1, parseInt(document.getElementById("inQty").value || "1", 10));
-      document.getElementById("inTotal").value = (qty * unitPrice).toLocaleString() + " ETB";
-    }
-
-    function copyAcct(text, btn) {
-      navigator.clipboard?.writeText(text);
-      const prev = btn.textContent;
-      btn.textContent = "Copied";
-      setTimeout(() => (btn.textContent = prev), 1400);
-    }
-
-    async function submitRaffle() {
-      const phone = document.getElementById("inPhone").value.trim();
-      const qty = document.getElementById("inQty").value.trim() || "1";
-      const total = document.getElementById("inTotal").value.trim();
-      const receipt = document.getElementById("inReceipt").value.trim();
-      const msg = document.getElementById("modalMsg");
-      if (!phone || !receipt) { msg.textContent = "Enter phone & receipt."; return; }
-      msg.textContent = "Submitting...";
-      try {
-        await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            time: new Date().toISOString(),
-            raffle: selectedCar,
-            phone,
-            numbers: qty,
-            ekub: total,
-            receipt,
-            telebirr: "0949492125",
-            cbe: "1000821038115",
-            status: "Pending"
-          })
-        });
-        const pending = parseInt(document.getElementById("stPending").textContent, 10) + 1;
-        const totalSt = parseInt(document.getElementById("stTotal").textContent, 10) + 1;
-        document.getElementById("stPending").textContent = pending;
-        document.getElementById("stTotal").textContent = totalSt;
-        msg.textContent = "Submitted!";
-      } catch {
-        msg.textContent = "Error submitting.";
-      }
-    }
-
-    function searchTickets() {
-      document.getElementById("ticketEmpty").style.display = "block";
-    }
-
-    function tickCountdown() {
-      const now = new Date();
-      const end = new Date(now);
-      const day = now.getDay();
-      end.setDate(now.getDate() + (day === 0 ? 0 : 7 - day));
-      end.setHours(23, 59, 59, 999);
-      const diff = Math.max(0, end - now);
-      const pad = n => String(n).padStart(2, "0");
-      document.getElementById("cd_d").textContent = pad(Math.floor(diff / 86400000));
-      document.getElementById("cd_h").textContent = pad(Math.floor((diff % 86400000) / 3600000));
-      document.getElementById("cd_m").textContent = pad(Math.floor((diff % 3600000) / 60000));
-      document.getElementById("cd_s").textContent = pad(Math.floor((diff % 60000) / 1000));
-    }
-    setInterval(tickCountdown, 1000);
-    tickCountdown();
-  </script>
-</body>
-</html>
+      <!-- Step 3 -->
+      <div id="checkoutStep3" style="display:none;text-align:center;padding:12px 0;">
