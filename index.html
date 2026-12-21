@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Getachew Fikadu Jirata - Mini App</title>
+  <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     :root {
       --bg: #f6f7f9;
@@ -43,7 +45,7 @@
       padding: 10px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); }
+    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); cursor: pointer; }
     .brand-icon {
       width: 36px; height: 36px; border-radius: 10px;
       background: linear-gradient(135deg, #f5b301, #f97316);
@@ -74,7 +76,7 @@
     .section-title { font-size: 19px; font-weight: 800; }
     .section-count { font-size: 13px; color: var(--text-muted); font-weight: 600; }
 
-    /* Raffle Cards (Home) */
+    /* Raffle Cards */
     .raffle-card {
       background: var(--card-dark); color: #fff;
       border-radius: 18px; overflow: hidden; margin-bottom: 16px;
@@ -279,6 +281,7 @@
     .pay-card {
       background: #1a1c20; border: 1px solid #2e3238; border-radius: 14px; padding: 12px;
       margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer;
     }
     .pay-card.active { border-color: var(--gold); background: rgba(245,179,1,.08); }
     .copy-btn {
@@ -296,6 +299,26 @@
     .modal-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 8px; }
     .btn-dark { background: #26292e; color: #fff; border: 1px solid #3a3f46; padding: 13px; border-radius: 12px; font-weight: 700; cursor: pointer; }
     .btn-gold { background: var(--gold); color: #111; border: none; padding: 13px; border-radius: 12px; font-weight: 800; cursor: pointer; }
+    
+    /* Share Contact Action Button */
+    .share-contact-container {
+      margin: 14px 0;
+    }
+    .share-contact-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; background: #2563eb; color: #fff; border: none;
+      padding: 12px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .share-contact-btn:hover { background: #1d4ed8; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: #1e293b; color: #ffffff; padding: 10px 18px; border-radius: 30px;
+      font-size: 0.85rem; display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: transform 0.3s ease; z-index: 1000;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
@@ -380,7 +403,7 @@
     <h2 style="font-size:22px;font-weight:900;margin-bottom:4px;" data-i18n="myTickets">ቲኬቶቼ</h2>
     <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;" data-i18n="trackTickets">የዕጣ ግዢዎችዎን ይከታተሉ</p>
     <div class="search-row">
-      <input id="ticketSearchInput" class="search-input" type="tel" value="251935273112" />
+      <input id="ticketSearchInput" class="search-input" type="tel" placeholder="+251 9..." />
       <button class="btn-buy" onclick="searchTickets()" data-i18n="search">ፈልግ</button>
     </div>
     <div class="stats-grid">
@@ -397,7 +420,7 @@
       <div class="profile-icon">📞</div>
       <div>
         <div style="font-size:12px;font-weight:700;opacity:.8;" data-i18n="userPhone">User Phone Number</div>
-        <div style="font-size:20px;font-weight:900;" id="profilePhone">251935273112</div>
+        <div style="font-size:20px;font-weight:900;" id="profilePhone">Not Set</div>
       </div>
     </div>
     <div class="footer-copy">
@@ -465,7 +488,7 @@
         <label class="field-lbl" data-i18n="fullName">ሙሉ ስም</label>
         <input id="buyerName" class="dark-input" type="text" placeholder="ሙሉ ስምዎን ያስገቡ" />
         <label class="field-lbl" data-i18n="phoneNumber">ስልክ ቁጥር</label>
-        <input id="buyerPhone" class="dark-input" type="tel" value="251935273112" />
+        <input id="buyerPhone" class="dark-input" type="tel" placeholder="+251 9..." />
         <div id="step1Warn" class="warn-box" style="display:none;" data-i18n="fillAll">እባክዎ ሁሉንም መስኮች ይሙሉ</div>
         <button class="btn-gold" style="width:100%;" onclick="goStep2()"><span data-i18n="continue">ቀጥል</span> ›</button>
       </div>
@@ -488,6 +511,13 @@
             <div style="font-size:15px;font-weight:900;color:#34d399;margin-top:2px;" id="teleNum">0949492125</div>
           </div>
           <button type="button" class="copy-btn" onclick="copyText('0949492125', event)">Copy</button>
+        </div>
+
+        <!-- Share Contact Button -->
+        <div class="share-contact-container">
+          <button type="button" class="share-contact-btn" onclick="shareContact()">
+            <i class="fa-solid fa-share-nodes"></i> Share Contact / የባንክ መረጃ ላክ
+          </button>
         </div>
 
         <label class="field-lbl" data-i18n="paymentProof">የክፍያ ማረጋገጫ</label>
@@ -516,6 +546,12 @@
     </div>
   </div>
 
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">
+    <i class="fa-solid fa-circle-check" style="color: #4ade80;"></i>
+    <span id="toastMessage">Copied!</span>
+  </div>
+
   <script>
     /* ============================================================
        CONFIG: APPS SCRIPT WEB APP URL & PAYMENT ACCOUNTS
@@ -527,14 +563,14 @@
       telebirr: { bank: "Telebirr", name: "Getachew", number: "0949492125" }
     };
 
-    /* 3 CARS — assets/ JPG filenames and confirmed prices */
+    /* Car Raffles */
     const CARS = [
       {
         id: "leopard8",
         title: "19 Gech Mekina Ekub",
         subtitle: "Leopard 8",
         colorLabel: "SILVER COLOR",
-        image: "./assets/leopard-8.jpg",
+        image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=1200",
         price: 8000,
         totalTickets: 4500,
         soldTickets: 1657,
@@ -546,7 +582,7 @@
         title: "18 Gech Mekina Ekub",
         subtitle: "BYD Sea Lion • Premium Raffle",
         colorLabel: "SILVER COLOR",
-        image: "./assets/byd-sea-lion06.jpg",
+        image: "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=1200",
         price: 3500,
         totalTickets: 4500,
         soldTickets: 4191,
@@ -558,7 +594,7 @@
         title: "17 Gech Mekina Ekub",
         subtitle: "Hilux Revo • 2017 MODEL",
         colorLabel: "SILVER COLOR",
-        image: "./assets/hilux-revo.jpg",
+        image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=1200",
         price: 4000,
         totalTickets: 4500,
         soldTickets: 2835,
@@ -642,9 +678,16 @@
     let selectedPayMethod = "CBE";
     let localOrders = JSON.parse(localStorage.getItem("gech_orders") || "[]");
 
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      // Try fetching Telegram user details if available
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const u = tg.initDataUnsafe.user;
+        document.getElementById("buyerName").value = `${u.first_name || ''} ${u.last_name || ''}`.trim();
+        if (u.username) document.getElementById("buyerName").placeholder = `@${u.username}`;
+      }
     }
 
     const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
@@ -837,8 +880,30 @@
     function copyText(txt, ev) {
       ev.stopPropagation();
       navigator.clipboard && navigator.clipboard.writeText(txt);
+      showToast("Copied: " + txt);
       ev.target.textContent = "Copied!";
       setTimeout(() => ev.target.textContent = "Copy", 1200);
+    }
+
+    function shareContact() {
+      const shareText = "Contact & Payment Details:\nName: Getachew Fikadu Jirata\nCBE Account: 1000528139489\nTelebirr: 0949492125";
+      if (navigator.share) {
+        navigator.share({
+          title: 'Payment Details - Getachew Fikadu Jirata',
+          text: shareText
+        }).catch(err => console.log('Share canceled', err));
+      } else {
+        navigator.clipboard.writeText(shareText).then(() => {
+          showToast('Payment info copied to clipboard!');
+        });
+      }
+    }
+
+    function showToast(msg) {
+      const tst = document.getElementById("toast");
+      document.getElementById("toastMessage").textContent = msg;
+      tst.classList.add("show");
+      setTimeout(() => tst.classList.remove("show"), 2200);
     }
 
     function previewReceipt(input) {
@@ -887,6 +952,7 @@
       document.getElementById("profilePhone").textContent = order.phone;
       document.getElementById("ticketSearchInput").value = order.phone;
 
+      // Submit to Google Sheets (if Apps Script Web App URL is configured)
       if (APPS_SCRIPT_URL && !APPS_SCRIPT_URL.includes("YOUR_APPS_SCRIPT")) {
         try {
           await fetch(APPS_SCRIPT_URL, {
@@ -898,6 +964,11 @@
         } catch (e) { console.warn("Sheets submit skipped:", e); }
       }
 
+      // If running inside Telegram, send data back to the Telegram Bot
+      if (tg) {
+        tg.sendData(JSON.stringify(order));
+      }
+
       document.getElementById("orderSummaryDone").textContent =
         `${order.ekub} • #${order.tickets} • ${order.amount.toLocaleString()} ${t("birr")}`;
       btn.disabled = false;
@@ -907,6 +978,10 @@
 
     function searchTickets() {
       const q = document.getElementById("ticketSearchInput").value.trim();
+      if (!q) {
+        showToast("Please enter a phone number");
+        return;
+      }
       const matched = localOrders.filter(o => o.phone.includes(q));
       const pending = matched.filter(o => o.status === "Pending").length;
       const active = matched.filter(o => o.status === "Active").length;
