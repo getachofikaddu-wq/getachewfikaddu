@@ -845,13 +845,33 @@
       }
     }
 
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function submitOrder() {
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
       btn.textContent = "...";
 
       const fileInput = document.getElementById("receiptFile");
-      const receiptName = (fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : "";
+      const file = (fileInput.files && fileInput.files[0]) ? fileInput.files[0] : null;
+      const receiptName = file ? file.name : "";
+      let imageBase64 = "";
+
+      if (file) {
+        try {
+          imageBase64 = await fileToBase64(file);
+        } catch (e) {
+          console.warn("Could not read receipt image:", e);
+        }
+      }
+
       const name = document.getElementById("buyerName").value.trim();
       const phone = document.getElementById("buyerPhone").value.trim();
       const senderAccount = document.getElementById("senderAccount").value.trim();
@@ -879,6 +899,7 @@
         numbers: pickedNumbers,
         ekub: `${selectedCar.title} (${selectedPayMethod}${senderAccount ? " - " + senderAccount : ""})`,
         receiptName,
+        imageBase64,
         status: "pending"
       };
 
