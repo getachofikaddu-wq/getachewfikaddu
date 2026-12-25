@@ -70,12 +70,22 @@
     .raffle-card {
       background: var(--card-dark); color: #fff; border-radius: 18px; overflow: hidden;
       margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.18); cursor: pointer;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+    /* BYD QIN PLUS HYBRID — Featured Green Box */
+    .raffle-card.featured-card {
+      background: linear-gradient(180deg, #0b3d28 0%, #072217 100%);
+      border: 2px solid #10b981;
+      box-shadow: 0 0 0 1px rgba(16,185,129,.45), 0 12px 30px rgba(16,185,129,.28);
     }
     .raffle-img-wrap { position: relative; height: 190px; background: #222; }
     .raffle-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .badge-ending {
       position: absolute; top: 10px; left: 10px; background: rgba(20,22,25,.75);
       color: #fbbf24; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px;
+    }
+    .raffle-card.featured-card .badge-ending {
+      background: #10b981; color: #052e16;
     }
     .badge-timer {
       position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,.88);
@@ -84,6 +94,7 @@
     .raffle-body { padding: 14px; }
     .raffle-title { font-size: 17px; font-weight: 800; margin-bottom: 2px; }
     .raffle-sub { font-size: 12px; color: #9ca3af; margin-bottom: 12px; }
+    .raffle-card.featured-card .raffle-sub { color: #6ee7b7; font-weight: 700; }
     .progress-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; font-weight: 600; }
     .progress-meta .pct { color: #fbbf24; }
     .progress-track { height: 7px; background: #2c3137; border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
@@ -111,7 +122,7 @@
       color: #111; padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 800;
     }
     .color-tag { color: #10b981; font-size: 12px; font-weight: 800; letter-spacing: .5px; margin-bottom: 10px; }
-    .countdown-box { background: var(--card-green); color: #fff; border-radius: 18px; padding: 14px; margin-bottom: 14px; }
+    .countdown-box { background: var(--card-green); color: #fff; border-radius: 18px; padding: 14px; margin-bottom: 14px; border: 1px solid rgba(16,185,129,.35); }
     .countdown-lbl { font-size: 12px; color: #fde68a; font-weight: 700; margin-bottom: 10px; }
     .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .cd-cell { background: #fff; color: #111; border-radius: 12px; padding: 10px 4px; text-align: center; }
@@ -135,10 +146,10 @@
     .qty-val { font-size: 16px; font-weight: 800; min-width: 22px; text-align: center; }
     .btn-pick-numbers {
       width: 100%; background: rgba(245, 179, 1, 0.14); border: 1.5px solid #f5b301;
-      color: #b45309; padding: 13px; border-radius: 14px; font-size: 14px; font-weight: 800;
+      color: #fde68a; padding: 13px; border-radius: 14px; font-size: 14px; font-weight: 800;
       display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; margin-bottom: 10px;
     }
-    body.dark .btn-pick-numbers { color: #fde68a; }
+    body:not(.dark) .btn-pick-numbers { color: #b45309; }
     .dp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn-quick {
       background: linear-gradient(135deg, #f5b301, #f59e0b); color: #111;
@@ -278,7 +289,7 @@
     .btn-gold { background: var(--gold); color: #111; border: none; padding: 13px; border-radius: 12px; font-weight: 800; cursor: pointer; }
   </style>
 </head>
-<body>
+<body class="dark">
 
   <header class="header">
     <div class="brand" onclick="switchTab('home')">
@@ -294,7 +305,7 @@
       <button class="icon-btn" onclick="alert(t('noNotif'))" title="Notifications">
         🔔<span class="notif-dot"></span>
       </button>
-      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Night Mode">🌙</button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Theme">☀️</button>
     </div>
   </header>
 
@@ -312,7 +323,7 @@
       <img id="detailImg" src="" alt="" />
       <div class="rating-pill">⭐⭐⭐⭐⭐ 5.0</div>
     </div>
-    <div class="color-tag" id="detailColor">SILVER COLOR</div>
+    <div class="color-tag" id="detailColor">WHITE COLOR</div>
 
     <div class="countdown-box">
       <div class="countdown-lbl">🔄 <span data-i18n="resetEvery7Days">Countdown resets every 7 days</span></div>
@@ -326,14 +337,14 @@
 
     <div class="detail-price-card">
       <div class="dp-top">
-        <span id="dpSold">1,657 የተሸጡ</span>
-        <span id="dpPct" style="color:#34d399;">37% የተሞላ</span>
+        <span id="dpSold">276 የተሸጡ</span>
+        <span id="dpPct" style="color:#34d399;">6% የተሞላ</span>
       </div>
       <div class="dp-body">
         <div class="dp-row">
           <div>
             <div class="dp-price-lbl" data-i18n="ticketPrice">የቲኬት ዋጋ</div>
-            <div class="dp-price" id="dpPrice">8,000 Birr</div>
+            <div class="dp-price" id="dpPrice">3,000 Birr</div>
           </div>
           <div class="qty-ctrl">
             <button class="qty-btn" onclick="changeQty(-1)">−</button>
@@ -432,9 +443,9 @@
 
       <div id="checkoutStep1">
         <div class="summary-box">
-          <div style="font-weight:800;font-size:15px;" id="coTitle">19 Gech Mekina Ekub</div>
-          <div style="font-size:12px;color:#9ca3af;margin-top:2px;" id="coCalc">1 × 8,000 Birr</div>
-          <div style="font-size:20px;font-weight:900;color:#fbbf24;margin-top:6px;" id="coTotal">8,000 Birr</div>
+          <div style="font-weight:800;font-size:15px;" id="coTitle">BYD QIN PLUS HYBRID</div>
+          <div style="font-size:12px;color:#9ca3af;margin-top:2px;" id="coCalc">1 × 3,000 Birr</div>
+          <div style="font-size:20px;font-weight:900;color:#fbbf24;margin-top:6px;" id="coTotal">3,000 Birr</div>
           <div class="chip-wrap" id="coChips"></div>
         </div>
         <label class="field-lbl" data-i18n="fullName">ሙሉ ስም</label>
@@ -500,40 +511,40 @@
 
     const CARS = [
       {
-        id: "leopard8",
-        title: "19 Gech Mekina Ekub",
-        subtitle: "Leopard 8",
-        colorLabel: "SILVER COLOR",
-        image: "./assets/leopard-8.jpg",
-        price: 8000,
+        id: "byd_qin_plus",
+        title: "BYD QIN PLUS HYBRID",
+        subtitle: "White Color",
+        colorLabel: "WHITE COLOR",
+        image: "./assets/byd-qin-plus-hybrid.jpg",
+        price: 3000,
         totalTickets: 4500,
-        soldTickets: 1657,
-        pct: 37,
-        initialOffsetMs: 4 * 86400000
+        soldTickets: 276,
+        pct: 6,
+        featured: true
       },
       {
-        id: "byd_sealion",
-        title: "18 Gech Mekina Ekub",
-        subtitle: "BYD Sea Lion • Premium Raffle",
+        id: "dongfeng_tank",
+        title: "DONGFENG M HERO (TANK)",
+        subtitle: "Green Color",
+        colorLabel: "GREEN COLOR",
+        image: "./assets/dongfeng-m-hero-tank.jpg",
+        price: 7000,
+        totalTickets: 4500,
+        soldTickets: 441,
+        pct: 10,
+        featured: false
+      },
+      {
+        id: "byd_sealion_06",
+        title: "BYD SEALION 06",
+        subtitle: "Silver Color",
         colorLabel: "SILVER COLOR",
-        image: "./assets/byd-sea-lion06.jpg",
+        image: "./assets/byd-sealion-06.jpg",
         price: 3500,
         totalTickets: 4500,
-        soldTickets: 4191,
-        pct: 93,
-        initialOffsetMs: 2 * 86400000
-      },
-      {
-        id: "hilux_revo",
-        title: "17 Gech Mekina Ekub",
-        subtitle: "Hilux Revo • 2017 MODEL",
-        colorLabel: "SILVER COLOR",
-        image: "./assets/hilux-revo.jpg",
-        price: 4000,
-        totalTickets: 4500,
-        soldTickets: 2835,
-        pct: 63,
-        initialOffsetMs: 6 * 86400000
+        soldTickets: 1633,
+        pct: 36,
+        featured: false
       }
     ];
 
@@ -556,7 +567,7 @@
         uploadProof: "የክፍያ ማረጋገጫ ያስገቡ", senderAccount: "የላኩበት ሂሳብ ቁጥር (አማራጭ)",
         proofNote: "ገንዘቡን ከላኩ በኋላ የክፍያ ማረጋገጫውን ያስገቡ።",
         orderSubmitted: "ትዕዛዝዎ ተልኳል!", viewTickets: "ቲኬቶቼን እይ",
-        birr: "Birr", resetTag: "7D RESET", noNotif: "አዲስ ማሳወቂያ የለም"
+        birr: "Birr", resetTag: "7D RESET", featuredTag: "🔥 ተመራጭ", noNotif: "አዲስ ማሳወቂያ የለም"
       },
       en: {
         activeRaffles: "Active Raffles", availableCount: "available", back: "Back",
@@ -576,7 +587,7 @@
         uploadProof: "Upload Payment Screenshot", senderAccount: "Sender Account (Optional)",
         proofNote: "Upload the screenshot after sending payment.",
         orderSubmitted: "Order Submitted!", viewTickets: "View My Tickets",
-        birr: "Birr", resetTag: "7D RESET", noNotif: "No new notifications"
+        birr: "Birr", resetTag: "7D RESET", featuredTag: "🔥 FEATURED", noNotif: "No new notifications"
       },
       om: {
         activeRaffles: "Carraa Adeemsa Irra Jiran", availableCount: "jiru", back: "Deebi'i",
@@ -596,11 +607,13 @@
         uploadProof: "Ragaa Kaffaltii Galchi", senderAccount: "Lakkoofsa Herrega Erge (Filannoo)",
         proofNote: "Maallaqa ergitanii booda ragaa kaffaltii galchaa.",
         orderSubmitted: "Ajajni Ergameera!", viewTickets: "Tikkeettii Koo Ilaali",
-        birr: "Birr", resetTag: "7D RESET", noNotif: "Beeksisni haaraan hin jiru"
+        birr: "Birr", resetTag: "7D RESET", featuredTag: "🔥 FILATAMAA", noNotif: "Beeksisni haaraan hin jiru"
       }
     };
 
-    let currentLang = "am";
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramLang = urlParams.get("lang");
+    let currentLang = (paramLang && I18N[paramLang]) ? paramLang : (localStorage.getItem("gech_lang") || "am");
     let selectedCar = CARS[0];
     let qty = 1;
     let pickedNumbers = [];
@@ -635,7 +648,10 @@
     }
 
     function setLanguage(lang) {
-      currentLang = lang;
+      currentLang = I18N[lang] ? lang : "am";
+      localStorage.setItem("gech_lang", currentLang);
+      const sel = document.getElementById("langSelect");
+      if (sel) sel.value = currentLang;
       document.querySelectorAll("[data-i18n]").forEach(el => {
         el.textContent = t(el.getAttribute("data-i18n"));
       });
@@ -676,11 +692,13 @@
       wrap.innerHTML = CARS.map(c => {
         const rem = c.totalTickets - c.soldTickets;
         const sec = getRemainingSec(c);
+        const cardCls = c.featured ? "raffle-card featured-card" : "raffle-card";
+        const badgeTxt = c.featured ? t("featuredTag") : t("resetTag");
         return `
-          <div class="raffle-card" onclick="openDetail('${c.id}')">
+          <div class="${cardCls}" onclick="openDetail('${c.id}')">
             <div class="raffle-img-wrap">
-              <img src="${c.image}" alt="${c.subtitle}" />
-              <div class="badge-ending">${t("resetTag")}</div>
+              <img src="${c.image}" alt="${c.title}" />
+              <div class="badge-ending">${badgeTxt}</div>
               <div class="badge-timer" id="cardTimer-${c.id}">⏱ ${formatShortTimer(sec)}</div>
             </div>
             <div class="raffle-body">
@@ -736,7 +754,7 @@
 
     function isSold(n) {
       const boughtNums = allOrders
-        .filter(o => o.car === selectedCar.subtitle)
+        .filter(o => o.car === selectedCar.title || o.ekub === selectedCar.title)
         .flatMap(o => String(o.tickets).split(",").map(x => Number(x.trim())));
       if (boughtNums.includes(n)) return true;
       return (n % 3 === 0 || n % 7 === 0) && n < selectedCar.soldTickets + 1200;
@@ -894,7 +912,7 @@
       };
 
       const sheetPayload = {
-        raffle: selectedCar.subtitle,
+        raffle: selectedCar.title,
         phone,
         numbers: pickedNumbers,
         ekub: `${selectedCar.title} (${selectedPayMethod}${senderAccount ? " - " + senderAccount : ""})`,
@@ -1034,7 +1052,7 @@
     const savedPhone = localStorage.getItem("gech_last_phone");
     if (savedPhone) document.getElementById("profilePhone").textContent = savedPhone;
     renderRaffleList();
-    setLanguage("am");
+    setLanguage(currentLang);
     syncFromSheets();
   </script>
 </body>
