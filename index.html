@@ -467,6 +467,15 @@
           <button type="button" class="copy-btn" onclick="copyText('1000829483649', event)">Copy</button>
         </div>
 
+        <div class="pay-card" onclick="selectPayMethod('Telebirr', this)">
+          <div>
+            <div style="font-weight:800;font-size:13px;">Telebirr</div>
+            <div style="font-size:12px;color:#9ca3af;">Getachew Fikadu</div>
+            <div style="font-size:15px;font-weight:900;color:#34d399;margin-top:2px;">0949492125</div>
+          </div>
+          <button type="button" class="copy-btn" onclick="copyText('0949492125', event)">Copy</button>
+        </div>
+
         <label class="field-lbl" data-i18n="paymentProof">የክፍያ ማረጋገጫ</label>
         <label class="upload-box" style="display:block;">
           <input type="file" id="receiptFile" accept="image/*" style="display:none;" onchange="previewReceipt(this)" />
@@ -497,7 +506,8 @@
     const CYCLE_MS = 7 * 24 * 60 * 60 * 1000;
 
     const PAYMENT_ACCOUNTS = {
-      cbe: { bank: "Commercial Bank of Ethiopia", name: "Getachew Fikadu Jirata", number: "1000829483649" }
+      cbe: { bank: "Commercial Bank of Ethiopia", name: "Getachew Fikadu Jirata", number: "1000829483649" },
+      telebirr: { bank: "Telebirr", name: "Getachew Fikadu", number: "0949492125" }
     };
 
     const CARS = [
@@ -916,8 +926,8 @@
         amount: qty * selectedCar.price,
         name,
         phone,
-        paymentMethod: "CBE",
-        paymentAccount: PAYMENT_ACCOUNTS.cbe.number,
+        paymentMethod: selectedPayMethod,
+        paymentAccount: selectedPayMethod === "CBE" ? PAYMENT_ACCOUNTS.cbe.number : PAYMENT_ACCOUNTS.telebirr.number,
         senderAccount,
         receiptName,
         status: "Pending"
@@ -927,7 +937,7 @@
         raffle: selectedCar.title,
         phone,
         numbers: pickedNumbers,
-        ekub: `${selectedCar.title} (CBE${senderAccount ? " - " + senderAccount : ""})`,
+        ekub: `${selectedCar.title} (${selectedPayMethod}${senderAccount ? " - " + senderAccount : ""})`,
         receiptName,
         imageBase64,
         status: "pending"
